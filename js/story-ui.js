@@ -1,14 +1,13 @@
 /* ==========================================================================
    The Moonlit Route — shared story UI
-   Motion preference, ambient-sound controls, header state, world menu,
-   reveal-on-scroll and footer year. Loaded after soundscape.js on the home
-   and world pages. No dependencies.
+   Motion preference, always-on score indicators, header state, world menu,
+   reveal-on-scroll and footer year. Loaded after music.js on home and worlds.
+   There is no sound toggle: the recorded score is always part of the story.
    ========================================================================== */
 (function () {
   "use strict";
 
   var docEl = document.documentElement;
-  var root = docEl;
   var motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   var STORE_MOTION = "moonlit-motion";
 
@@ -50,40 +49,50 @@
     }
     var buttons = document.querySelectorAll("[data-motion-toggle]");
     Array.prototype.forEach.call(buttons, function (btn) {
-      btn.addEventListener("click", function () {
-        applyMotion(!isReduced(), true);
-      });
+      btn.addEventListener("click", function () { applyMotion(!isReduced(), true); });
     });
   }
 
-  /* ---- sound ------------------------------------------------------------ */
+  /* ---- always-on score --------------------------------------------------- */
 
-  function paintSound(enabled) {
-    var buttons = document.querySelectorAll("[data-sound-toggle]");
-    Array.prototype.forEach.call(buttons, function (btn) {
-      btn.setAttribute("aria-pressed", enabled ? "true" : "false");
-      btn.setAttribute("aria-label", enabled ? "Turn ambient sound off" : "Turn ambient sound on");
-      var label = btn.querySelector("[data-sound-label]");
-      if (label) label.textContent = enabled ? (btn.getAttribute("data-label-on") || "Sound on") : (btn.getAttribute("data-label-off") || "Sound off");
-      var hint = btn.querySelector("[data-sound-hint]");
-      if (hint) hint.textContent = enabled ? "Now playing" : "Original score";
+  var nudge = null;
+  function ensureNudge() {
+    if (nudge) return nudge;
+    nudge = document.createElement("button");
+    nudge.type = "button";
+    nudge.className = "music-nudge";
+    nudge.setAttribute("data-music-nudge", "");
+    nudge.setAttribute("aria-live", "polite");
+    nudge.innerHTML = '<span class="music-nudge__bars sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Tap anywhere for the score</span>';
+    nudge.hidden = true;
+    nudge.addEventListener("click", function () {
+      if (window.MoonlitMusic) window.MoonlitMusic.ensurePlaying();
     });
+    document.body.appendChild(nudge);
+    return nudge;
   }
 
-  function initSound() {
-    var sound = window.MoonlitSound;
-    if (!sound) return;
-    document.addEventListener("moonlit:sound", function (event) {
-      paintSound(!!(event.detail && event.detail.enabled));
+  function paintMusic(state) {
+    state = state || (window.MoonlitMusic ? window.MoonlitMusic.getState() : null);
+    if (!state) return;
+    docEl.setAttribute("data-music-state", state.playing ? "playing" : state.blocked ? "blocked" : state.error ? "error" : "loading");
+    var badges = document.querySelectorAll("[data-score-indicator]");
+    Array.prototype.forEach.call(badges, function (badge) {
+      var label = badge.querySelector("[data-score-label]");
+      if (label) label.textContent = "Score on";
+      badge.setAttribute("title", state.track ? (state.track.title + " — " + state.track.artist) : "Recorded score");
     });
-    paintSound(sound.isEnabled());
-    var buttons = document.querySelectorAll("[data-sound-toggle]");
-    Array.prototype.forEach.call(buttons, function (btn) {
-      btn.addEventListener("click", function () {
-        var next = sound.toggle();
-        paintSound(!!next);
-      });
-    });
+    var n = ensureNudge();
+    n.hidden = !(state.blocked && document.body.getAttribute("data-music-state") !== "hidden");
+  }
+
+  function initMusic() {
+    var music = window.MoonlitMusic;
+    if (!music) return;
+    document.addEventListener("moonlit:music", function (event) { paintMusic(event.detail); });
+    var theme = document.body.getAttribute("data-sound") || "moon";
+    try { music.init({ theme: theme }); } catch (e) {}
+    paintMusic(music.getState());
   }
 
   /* ---- header ----------------------------------------------------------- */
@@ -144,8 +153,6 @@
       });
     }, { threshold: 0.08, rootMargin: "0px 0px -5% 0px" });
     items.forEach(function (el) { io.observe(el); });
-    // Anything already in view after load should not be left invisible if the
-    // observer is late (some older WebViews).
     window.setTimeout(function () {
       items.forEach(function (el) {
         if (el.classList.contains("is-in")) return;
@@ -161,22 +168,16 @@
   }
 
   function boot() {
-    root.classList.add("has-js");
+    document.documentElement.classList.add("has-js");
     initMotion();
-    initSound();
-    if (window.MoonlitSound) {
-      var theme = document.body.getAttribute("data-sound") || "moon";
-      try { window.MoonlitSound.init({ theme: theme }); } catch (e) {}
-      // init() may have changed state (stored "on"); repaint.
-      paintSound(window.MoonlitSound.isEnabled());
-    }
+    initMusic();
     initHeader();
     initWorldMenu();
     initReveal();
     initYear();
     window.addEventListener("pageshow", function () {
       paintMotion();
-      paintSound(window.MoonlitSound ? window.MoonlitSound.isEnabled() : false);
+      paintMusic();
       initHeader();
     });
   }

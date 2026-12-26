@@ -62,3 +62,10 @@ https://cdn.jsdelivr.net/npm/coastlines@0.0.1-alpha.0/data/land-110m.json
 - ArcGIS FeatureServer hosting: Natural Earth public-domain content, hosted by an Esri community maps organization.
 - Fonts: SIL OFL; self-hosted under `assets/fonts/` (see ASSETS.md).
 - Runtime external requests: none. Only user-initiated links leave the site (GitHub, further reading).
+
+
+## 2026-12 round — the baked geometry now feeds a real 3D globe
+
+The baked keys and counts are unchanged (121 land shapes, 5 story countries, 171 passive borders, 51 labels). `js/map.js` was rebuilt as an orthographic WebGL sphere that clips these polygons against the visible hemisphere, overlays the story-country highlights and route arcs, and textures the sphere with NASA Blue Marble 2002 embedded as a data URL in `js/earth-textures.js` (2048×1024 WebP; public domain; source https://commons.wikimedia.org/wiki/File:Blue_Marble_2002.png). A Canvas 2D vector globe remains as fallback. No fetch, no external runtime geometry. The old “flat Canvas 2D map” description above is historical; geometry validation still applies.
+
+See `.local/globe-dev/REPORT.md` for the builder's 211-check verification and perf evidence (not committed), and `VERIFICATION.md` for the shipping suite.

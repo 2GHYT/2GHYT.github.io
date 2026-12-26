@@ -60,14 +60,14 @@ window.ATLAS = {
       "chapterCta": "Read the origin chapter",
       "projectId": null,
       "pin": {
-        "lat": -3.382,
-        "lon": 29.362
+        "lat": -4.3385,
+        "lon": 29.6047
       },
       "focus": {
-        "lat": -3.35,
-        "lon": 29.9
+        "lat": -4.34,
+        "lon": 29.6
       },
-      "coordinates": "3.38° S · 29.36° E",
+      "coordinates": "4.34° S · 29.60° E",
       "note": "Where the route begins — and the lens for how I learn, adapt and build.",
       "accent": "#C65D3D",
       "accentDeep": "#8E3320",
@@ -76,7 +76,7 @@ window.ATLAS = {
       "accent2": "#1B5E3F",
       "accent3": "#0E5A68",
       "world": "worlds/burundi.html",
-      "placesLabel": "Bujumbura · Gitega",
+      "placesLabel": "Nyanza-Lac · Bujumbura",
       "sound": "burundi",
       "mapAccent": "#F08F69",
       "labelOffset": {

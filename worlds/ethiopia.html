@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ethiopia — Thirteen months of light | The Moonlit Route</title>
-  <meta name="description" content="Enter Ethiopia: Addis Ababa and Lalibela, buna coffee ceremony, highland music and an open notebook — with an original generative soundscape.">
+  <meta name="description" content="Enter Ethiopia: Addis Ababa and Lalibela, buna coffee ceremony, highland music and an open notebook — with real photography and a traditional Ethiopian harp recording.">
   <meta name="author" content="Jose Bapfinda Fleury">
   <meta name="theme-color" content="#1c3327">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Ethiopia — Thirteen months of light | The Moonlit Route">
-  <meta property="og:description" content="Enter Ethiopia: Addis Ababa and Lalibela, buna coffee ceremony, highland music and an open notebook — with an original generative soundscape.">
+  <meta property="og:description" content="Enter Ethiopia: Addis Ababa and Lalibela, buna coffee ceremony, highland music and an open notebook — with real photography and a traditional Ethiopian harp recording.">
   <meta property="og:locale" content="en_GB">
   <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/fonts/fonts.css">
@@ -39,7 +39,7 @@
           <div class="world-menu__panel">
             <p class="world-menu__eyebrow">Five shores on the line</p>
             <ul class="world-menu__list">
-              <li><a class="wm-link" href="burundi.html" style="--wm:#f08f69"><span class="wm-num">01</span><span class="wm-info"><strong>Burundi</strong><small>Bujumbura · Gitega</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="india.html" style="--wm:#ffad4d"><span class="wm-num">02</span><span class="wm-info"><strong>India</strong><small>New Delhi · Jaipur</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="dubai.html" style="--wm:#f2d086"><span class="wm-num">03</span><span class="wm-info"><strong>Dubai</strong><small>Dubai · Al Fahidi</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="london.html" style="--wm:#6bc9a7"><span class="wm-num">04</span><span class="wm-info"><strong>London</strong><small>London · Greenwich</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="ethiopia.html" style="--wm:#ff8a63" aria-current="page"><span class="wm-num">05</span><span class="wm-info"><strong>Ethiopia</strong><small>Addis Ababa · Lalibela</small></span><span class="wm-dot" aria-hidden="true"></span></a></li>
+              <li><a class="wm-link" href="burundi.html" style="--wm:#f08f69"><span class="wm-num">01</span><span class="wm-info"><strong>Burundi</strong><small>Nyanza-Lac · Bujumbura</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="india.html" style="--wm:#ffad4d"><span class="wm-num">02</span><span class="wm-info"><strong>India</strong><small>New Delhi · Jaipur</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="dubai.html" style="--wm:#f2d086"><span class="wm-num">03</span><span class="wm-info"><strong>Dubai</strong><small>Dubai · Al Fahidi</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="london.html" style="--wm:#6bc9a7"><span class="wm-num">04</span><span class="wm-info"><strong>London</strong><small>London · Greenwich</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="ethiopia.html" style="--wm:#ff8a63" aria-current="page"><span class="wm-num">05</span><span class="wm-info"><strong>Ethiopia</strong><small>Addis Ababa · Lalibela</small></span><span class="wm-dot" aria-hidden="true"></span></a></li>
             </ul>
             <div class="world-menu__foot"><a href="../index.html#worlds">← The Moon</a><a href="../about-burundi.html#cv">CV &amp; print ↗</a></div>
           </div>
@@ -47,10 +47,10 @@
         <a class="moon-nav__link moon-nav__link--work" href="../index.html#work">Work</a>
         <a class="moon-nav__link moon-nav__link--work" href="../about-burundi.html">About &amp; CV</a>
         <div class="moon-controls">
-          <button class="sound-toggle" type="button" data-sound-toggle aria-pressed="false" aria-label="Turn ambient sound on">
+          <span class="score-chip" data-score-indicator title="Recorded score · always on">
             <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <span class="sound-toggle__label" data-sound-label>Sound off</span>
-          </button>
+            <span class="score-chip__label" data-score-label>Score on</span>
+          </span>
           <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" aria-label="Reduce motion">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 12h4l2.4-6 4.2 12L16 12h5"/></svg>
             <span class="motion-toggle__label" data-motion-label>Motion on</span>
@@ -61,8 +61,10 @@
   </header>
   <main id="main">
     <article class="world">
-    <header class="world-hero" id="top" aria-labelledby="world-title">
-      <div class="world-hero__backdrop" aria-hidden="true"><svg class="wh-scene is-current" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+    <header class="world-hero world-hero--real" id="top" aria-labelledby="world-title">
+      <div class="world-hero__backdrop" aria-hidden="true">
+      <img class="wh-photo is-current" data-real-scene="all" src="../assets/images/worlds/ethiopia-hero.webp" alt="" width="1920" height="1280" fetchpriority="high" decoding="async">
+<svg class="wh-scene is-current" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
   <defs>
     <linearGradient id="et-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07121d"/><stop offset=".28" stop-color="#102b38"/><stop offset=".5" stop-color="#1f4650"/><stop offset=".66" stop-color="#8a5a45"/><stop offset=".74" stop-color="#d99856"/><stop offset=".8" stop-color="#f3c183"/><stop offset=".86" stop-color="#e0a15e"/><stop offset="1" stop-color="#1c2a20"/></linearGradient>
     <radialGradient id="et-sun" cx="42%" cy="36%" r="68%"><stop offset="0" stop-color="#fff7d9"/><stop offset=".52" stop-color="#ffdb9a"/><stop offset="1" stop-color="#e6a35b"/></radialGradient>
@@ -109,11 +111,10 @@
         <div class="world-hero__copy">
           <p class="world-eyebrow"><span class="we-num">World 05</span><span class="we-dot"></span><span>Ethiopia</span><span class="we-dot"></span><span>The open page</span></p>
           <p class="world-script" lang="am"><span>ኢትዮጵያ</span><small>Ethiopia</small></p>
-          <h1 class="world-title" id="world-title">Thirteen months<br><em>of light.</em></h1>
+          <h1 class="world-title" id="world-title">Thirteen months<br> <em>of light.</em></h1>
           <p class="world-lead">Ethiopia keeps its own calendar, its own clock and its own way of welcoming you: a pot of coffee, three rounds, no hurry. The newest shore on the route is an open notebook — highlands, craft and ideas still taking shape.</p>
           <div class="world-hero__actions">
             <a class="btn-gold" href="#places">Step inside <span aria-hidden="true">↓</span></a>
-            <button class="btn-ghost sound-hero" type="button" data-sound-toggle aria-pressed="false" data-label-on="Sound is on" data-label-off="Hear this world"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-sound-label>Hear this world</span></button>
           </div>
           <ul class="world-facts">
             <li><span>Coordinates</span><strong>9.15° N · 40.49° E</strong></li>
@@ -123,7 +124,8 @@
         </div>
         <div class="world-hero__bar">
           <a class="hero-scroll" href="#places"><span>Scroll to enter</span><i aria-hidden="true"></i></a>
-          <span class="hero-soundnote">Original score · krar-like plucks, kebero, a highland flute · generated live</span>
+          <span class="hero-soundnote" data-track-credit>Recorded score · always on</span>
+          <span class="hero-photo-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Ethiopia_-_sunset_at_Church_of_Saint_George,_Lalibela_01.jpg" target="_blank" rel="noopener noreferrer">Thomas Fuhrmann</a> · CC BY-SA 4.0 · Wikimedia Commons</span>
         </div>
       </div>
     </header>
@@ -151,19 +153,7 @@
               <p class="place-voice"><span>Say it</span> <strong lang="am">ሰላም</strong> <small>Selam — hello, peace</small>. <strong lang="am">አመሰግናለሁ</strong> <small>Ameseginalehu — thank you</small>.</p>
               <p class="place-role">Cultural waypoint · the federal capital and a starting point. No neighbourhood, home or personal visit is claimed here.</p>
             </div>
-            <figure class="place-art"><svg viewBox="0 0 640 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-  <defs><linearGradient id="pa-a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1b28"/><stop offset=".36" stop-color="#254751"/><stop offset=".58" stop-color="#b47b4f"/><stop offset=".72" stop-color="#f1c48a"/><stop offset=".84" stop-color="#3c5b44"/><stop offset="1" stop-color="#0e2319"/></linearGradient><radialGradient id="pa-a1s"><stop offset="0" stop-color="#fff5d8"/><stop offset="1" stop-color="#e7a55e"/></radialGradient></defs>
-  <rect width="640" height="470" fill="url(#pa-a1)"/>
-  <circle cx="492" cy="152" r="54" fill="url(#pa-a1s)"/><circle cx="492" cy="152" r="86" fill="none" stroke="#ffe5b1" stroke-width="1.2" opacity=".4"/>
-  <path d="M0 236C100 198 198 212 282 242C356 268 428 270 500 242C552 222 604 222 640 232V470H0Z" fill="#5f6e61" opacity=".8"/>
-  <path d="M0 292C112 252 208 260 304 286C384 308 466 310 548 276C588 260 616 260 640 266V470H0Z" fill="#2f5143"/>
-  <g fill="#ffd896" opacity=".86"><circle cx="56" cy="300" r="1.3"/><circle cx="127" cy="343" r="2.1"/><circle cx="198" cy="316" r="2.9000000000000004"/><circle cx="269" cy="359" r="1.3"/><circle cx="340" cy="332" r="2.1"/><circle cx="411" cy="305" r="2.9000000000000004"/><circle cx="482" cy="348" r="1.3"/><circle cx="553" cy="321" r="2.1"/><circle cx="124" cy="364" r="2.9000000000000004"/><circle cx="195" cy="337" r="1.3"/><circle cx="266" cy="310" r="2.1"/><circle cx="337" cy="353" r="2.9000000000000004"/><circle cx="408" cy="326" r="1.3"/><circle cx="479" cy="369" r="2.1"/><circle cx="550" cy="342" r="2.9000000000000004"/><circle cx="121" cy="315" r="1.3"/><circle cx="192" cy="358" r="2.1"/><circle cx="263" cy="331" r="2.9000000000000004"/><circle cx="334" cy="304" r="1.3"/><circle cx="405" cy="347" r="2.1"/><circle cx="476" cy="320" r="2.9000000000000004"/><circle cx="547" cy="363" r="1.3"/><circle cx="118" cy="336" r="2.1"/><circle cx="189" cy="309" r="2.9000000000000004"/><circle cx="260" cy="352" r="1.3"/><circle cx="331" cy="325" r="2.1"/><circle cx="402" cy="368" r="2.9000000000000004"/><circle cx="473" cy="341" r="1.3"/><circle cx="544" cy="314" r="2.1"/><circle cx="115" cy="357" r="2.9000000000000004"/></g>
-  <path d="M0 360C110 316 224 324 318 354C408 382 486 376 568 342C598 328 622 324 640 330V470H0Z" fill="#17382a"/>
-  <g fill="none" stroke="#0b2017" stroke-linecap="round"><path d="M76 388V296M76 296l-20-28M76 296l18-30M70 326l-24-16M78 350l22-18" stroke-width="6"/><path d="M54 268q-22-20-40-8q18 10 40 8ZM94 266q24-24 44-12q-18 14-44 12Z" fill="#0e271b" stroke="none"/><path d="M566 396V302M566 302l-22-28M566 302l22-32M560 338l-24-16M570 364l22-18" stroke-width="6"/><path d="M542 274q-22-20-40-8q18 10 40 8ZM586 270q24-24 44-12q-18 14-44 12Z" fill="#0d271a" stroke="none"/></g>
-  <g transform="translate(374 334)"><ellipse cx="48" cy="106" rx="72" ry="8" fill="#08150e" opacity=".55"/><path d="M22 102Q0 74 12 42Q22 18 46 10L44-12Q58-22 72-12L70 10Q96 18 106 42Q116 74 94 102Q58 112 22 102Z" fill="#241b14" stroke="#e4b36c" stroke-width="1.7"/><path d="M70 10Q96-4 120 6Q134 14 128 30" fill="none" stroke="#241b14" stroke-width="9" stroke-linecap="round"/><g fill="none" stroke="#f6e2ba" opacity=".5" stroke-width="2.2" stroke-linecap="round"><path d="M52-8c-10-14 10-18 2-32"/><path d="M66-8c-8-12 8-18 2-28"/></g><g transform="translate(122 70)"><path d="M0 16h34l-4 28H5Z" fill="#e6d2aa"/><ellipse cx="17" cy="16" rx="17" ry="5" fill="#5b3320"/><path d="M30 22q14 2 12 12q-2 8-12 7" fill="none" stroke="#e6d2aa" stroke-width="3"/></g></g>
-  <path d="M0 470V412q62-24 104 14t46 44ZM640 470V408q-62-16-102 22t-34 40Z" fill="#0b1d15"/>
-  <g fill="none" stroke="#f6d49b" opacity=".3" stroke-width="1.3"><path d="M20 438q170-18 336 0M370 448q120-12 250 0"/></g>
-</svg><figcaption>Addis Ababa · Entoto hills, city lights and a jebena</figcaption></figure>
+            <figure class="place-art place-art--photo"><img src="../assets/images/worlds/ethiopia-addis.webp" alt="A busy street in Addis Ababa with minibuses, pedestrians, shopfronts and trees." width="1300" height="867" loading="lazy" decoding="async"><figcaption>A street in Addis Ababa <span class="ph-credit"><a href="https://commons.wikimedia.org/wiki/File:Addis_Ababa_Street_Scene.JPG" target="_blank" rel="noopener noreferrer">Dvermeirre</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Wikimedia Commons</span></figcaption></figure>
           </section>
           <section class="place-panel" id="place-lalibela" role="tabpanel" aria-labelledby="place-tab-lalibela" data-place-panel="lalibela" tabindex="0" hidden>
             <div class="place-copy">
@@ -178,29 +168,33 @@
               <p class="place-voice"><span>Say it</span> <strong lang="am">ሰላም</strong> <small>Selam — hello, peace</small>. <strong lang="am">ቡና</strong> <small>Buna — coffee</small>.</p>
               <p class="place-role">Cultural waypoint · a living pilgrimage site and UNESCO World Heritage Site (1978), not a claimed personal visit.</p>
             </div>
-            <figure class="place-art"><svg viewBox="0 0 640 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-  <defs><linearGradient id="pa-l1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14242d"/><stop offset=".36" stop-color="#3f4a48"/><stop offset=".58" stop-color="#c08655"/><stop offset=".74" stop-color="#f0c083"/><stop offset=".86" stop-color="#6e5140"/><stop offset="1" stop-color="#241a14"/></linearGradient><radialGradient id="pa-l1s"><stop offset="0" stop-color="#fff5d6"/><stop offset="1" stop-color="#e7a65f"/></radialGradient><linearGradient id="pa-l1r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7774f"/><stop offset=".6" stop-color="#8b5337"/><stop offset="1" stop-color="#3b261b"/></linearGradient></defs>
-  <rect width="640" height="470" fill="url(#pa-l1)"/>
-  <circle cx="104" cy="132" r="46" fill="url(#pa-l1s)"/><circle cx="104" cy="132" r="76" fill="none" stroke="#ffe5b3" stroke-width="1.2" opacity=".4"/>
-  <path d="M0 258C112 214 212 228 300 258C386 288 462 288 544 254C590 236 620 236 640 244V470H0Z" fill="#5c5447"/>
-  <path d="M0 326C138 280 238 300 338 332C426 360 510 356 640 310V470H0Z" fill="#332c25"/>
-  <g>
-    <path d="M120 392V264l30-38 34 38v128Z" fill="url(#pa-l1r)"/>
-    <path d="M104 392V282l18-24 18 24v110Z" fill="#7f4a31"/>
-    <path d="M250 392V240l38-46 40 46v152Z" fill="url(#pa-l1r)"/>
-    <path d="M232 392V268l22-28 22 28v124Z" fill="#8d5638"/>
-    <path d="M412 392V276l30-36 34 36v116Z" fill="url(#pa-l1r)"/>
-    <path d="M482 392V306l24-28 26 28v86Z" fill="#75442c"/>
-    <g fill="#241811"><path d="M146 392V326q14-22 28 0v66ZM170 392V330q14-22 28 0v62ZM268 392V314q15-24 30 0v78ZM296 392V318q15-24 30 0v74ZM460 392V326q14-22 28 0v66Z"/></g>
-    <g fill="none" stroke="#f6d6a2" opacity=".55" stroke-width="2"><path d="M120 392V264l30-38 34 38v128M250 392V240l38-46 40 46v152M412 392V276l30-36 34 36v116"/><path d="M130 318h62M258 298h72M420 320h64"/></g>
-    <g fill="#ffd591" opacity=".5"><circle cx="160" cy="352" r="3"/><circle cx="282" cy="352" r="3"/><circle cx="474" cy="356" r="3"/></g>
-  </g>
-  <g transform="translate(26 362)"><path d="M0 94V52h132v42Z" fill="#604e3e"/><path d="M10 52V32l24-14 24 14v20ZM70 52V30l26-16 26 16v22Z" fill="#77614c"/><path d="M24 94V70q16-18 32 0v24ZM88 94V72q16-18 32 0v22Z" fill="#2a1e16"/></g>
-  <g fill="none" stroke="#ffe0ad" opacity=".35" stroke-width="1.4"><path d="M0 434q120-16 226 0M300 448q150-16 340-2"/></g>
-  <path d="M0 470V430q52-20 90 10t40 30ZM640 470V424q-56-16-88 16t-24 30Z" fill="#1b130e"/>
-</svg><figcaption>Lalibela · rock-hewn churches in the highland dawn</figcaption></figure>
+            <figure class="place-art place-art--photo"><img src="../assets/images/worlds/ethiopia-lalibela.webp" alt="The rock-hewn, cross-shaped Church of Saint George at Lalibela, carved from reddish stone under a blue sky." width="1300" height="1019" loading="lazy" decoding="async"><figcaption>Bete Giyorgis, Lalibela <span class="ph-credit"><a href="https://commons.wikimedia.org/wiki/File:Bete_Giyorgis_06.jpg" target="_blank" rel="noopener noreferrer">Bernard Gagnon</a> · <a href="https://commons.wikimedia.org/wiki/File:Bete_Giyorgis_06.jpg" target="_blank" rel="noopener noreferrer">Public domain</a> · Wikimedia Commons</span></figcaption></figure>
           </section>
         </div>
+      </div>
+    </section>
+    <section class="world-section world-gallery" id="gallery" aria-labelledby="gallery-title">
+      <div class="container">
+        <header class="ws-head" data-reveal>
+          <div><p class="eyebrow">In the frame · Ethiopia</p><h2 class="section-h2" id="gallery-title">Highlands and stone, <em>in real light.</em></h2></div>
+          <p class="ws-note">Real photographs of Addis Ababa, Lalibela and the coffee table. Open-licensed; every credit links to its source.</p>
+        </header>
+        <div class="gallery-grid">
+          <figure class="gallery-item gallery-item--a" data-reveal style="--reveal-delay:0ms"><img src="../assets/images/worlds/ethiopia-gallery-1.webp" alt="A traditional Ethiopian coffee ceremony setting with a black jebena pot, small cups and roasted coffee beans on a tray." width="1100" height="733" loading="lazy" decoding="async"><figcaption><span>Buna — the coffee ceremony</span><small><a href="https://commons.wikimedia.org/wiki/File:Ethiopian_Coffee_Ceremony_001.jpg" target="_blank" rel="noopener noreferrer">Steve Evans</a> · <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener noreferrer">CC BY 2.0</a> · Wikimedia Commons</small></figcaption></figure>
+          <figure class="gallery-item gallery-item--b" data-reveal style="--reveal-delay:60ms"><img src="../assets/images/worlds/ethiopia-gallery-2.webp" alt="Green highland fields and hills around Lalibela under a soft blue sky." width="1100" height="825" loading="lazy" decoding="async"><figcaption><span>The Lalibela highlands</span><small><a href="https://commons.wikimedia.org/wiki/File:Lalibela,_Ethiopia_-_panoramio.jpg" target="_blank" rel="noopener noreferrer">Thomas Julin</a> · <a href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener noreferrer">CC BY 3.0</a> · Wikimedia Commons</small></figcaption></figure>
+          <figure class="gallery-item gallery-item--c" data-reveal style="--reveal-delay:120ms"><img src="../assets/images/worlds/ethiopia-gallery-3.webp" alt="Addis Ababa skyline: high-rise buildings rising among trees beneath a cloudy sky." width="1100" height="825" loading="lazy" decoding="async"><figcaption><span>Addis Ababa skyline</span><small><a href="https://commons.wikimedia.org/wiki/File:Addis_Ababa_skyline.jpg" target="_blank" rel="noopener noreferrer">Simfan34</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · Wikimedia Commons</small></figcaption></figure>
+          <figure class="gallery-item gallery-item--d" data-reveal style="--reveal-delay:180ms"><img src="../assets/images/worlds/ethiopia-gallery-4.webp" alt="A view down onto the cross-shaped rock-hewn church of Bete Giyorgis at Lalibela." width="1100" height="785" loading="lazy" decoding="async"><figcaption><span>Bete Giyorgis from above</span><small><a href="https://commons.wikimedia.org/wiki/File:Bete_Giyorgis_05.jpg" target="_blank" rel="noopener noreferrer">Bernard Gagnon</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · Wikimedia Commons</small></figcaption></figure>
+        </div>
+        <div class="gallery-video gallery-video--portrait" data-reveal>
+          <div class="gallery-video__media"><video class="wh-video gallery-video__clip" muted loop playsinline preload="metadata" poster="../assets/images/worlds/ethiopia-gallery-1.webp" aria-label="Video: a traditional Ethiopian coffee roasting ceremony, beans stirred over hot coals." tabindex="-1"><source src="../assets/video/ethiopia-coffee.mp4" type="video/mp4"></video></div>
+          <div class="gallery-video__copy">
+            <p class="eyebrow">In motion · real footage</p>
+            <h3>Buna, over the coals.</h3>
+            <p>A short window into the coffee ceremony: beans roasted by hand, stirred with care, and prepared for the jebena. The ritual behind the play card on this page.</p>
+            <p class="gallery-video__credit">Video: <a href="https://commons.wikimedia.org/wiki/File:Traditional_Ethiopian_Coffee_Roasting_Ceremony.webm" target="_blank" rel="noopener noreferrer">Keria T</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Wikimedia Commons</p>
+          </div>
+        </div>
+$1Photographs via Wikimedia Commons. Every credit above links to the original file page and its licence — please follow those links for full attribution and reuse terms.</p>
       </div>
     </section>
     <section class="world-section world-culture" id="culture" aria-labelledby="culture-title">
@@ -281,7 +275,7 @@
             <p class="work-text">Not every shore needs a finished build. Ethiopia is where the route is still listening: to the highland air, to the way a jebena is passed, to the idea that engineering can learn as much from a ceremony as from a spec sheet.</p>
             <ul class="work-points">
               <li><strong>Pinned builds:</strong> none yet — no project is invented to fill the page.</li>
-              <li><strong>What is here:</strong> places, field notes, an original score and a coffee ritual you can pour.</li>
+              <li><strong>What is here:</strong> places, field notes, a traditional recorded score and a coffee ritual you can pour.</li>
               <li><strong>What comes next:</strong> a build that grows from this world honestly; until then, explore the work from the other shores.</li>
             </ul>
             <div class="work-actions">
@@ -342,7 +336,13 @@
             <li><a href="https://www.britannica.com/place/Lalibela" target="_blank" rel="noopener noreferrer">Britannica — Lalibela <span aria-hidden="true">↗</span></a></li>
             <li><a href="https://www.britannica.com/topic/Ethiopian-calendar" target="_blank" rel="noopener noreferrer">Britannica — Ethiopian calendar <span aria-hidden="true">↗</span></a></li>
           </ul>
-        </div>
+                  <div class="world-credit">
+            <p class="world-credit__eyebrow">Music &amp; photography credits</p>
+            <p>Music: <span data-track-full>Recorded score — always on. See the track credit link.</span></p>
+            <p>Photography: Dvermeirre (CC BY-SA 4.0); motion: Keria T — "Traditional Ethiopian Coffee Roasting Ceremony" — Bernard Gagnon (Public domain); Steve Evans (CC BY 2.0); Thomas Julin (CC BY 3.0); Simfan34 (CC BY-SA 3.0); Bernard Gagnon (CC BY-SA 3.0); Thomas Fuhrmann (CC BY-SA 4.0) — all via <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>. Each image above links directly to its file page and licence.</p>
+            <p>Audio note: tracks are loop-ready edits (trim, fades, loudness matching, 128 kbps). Edits of CC BY-SA material are shared under the same licence; full notes appear on each linked track page.</p>
+          </div>
+</div>
       </details>
       </div>
     </section>
@@ -388,7 +388,7 @@
       </nav>
       <div class="footer-col">
         <p class="footer-head">A note on sound</p>
-        <p>Every world has an original score synthesised live in your browser. No recordings, no downloads, no autoplay — turn it on whenever you like.</p>
+        <p>Every world carries a real, openly licensed traditional recording chosen for that place. The score starts with your first tap and keeps playing as you move between worlds — no mute switch, no generated filler.</p>
         <p style="margin-top:10px"><a href="https://github.com/2GHYT" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></p>
       </div>
     </div>
@@ -398,7 +398,9 @@
       <a href="../index.html#worlds">Back to the moon ↑</a>
     </div>
   </footer>
+  <script defer src="../assets/data/tracks.js"></script>
   <script defer src="../js/soundscape.js"></script>
+  <script defer src="../js/music.js"></script>
   <script defer src="../js/story-ui.js"></script>
   <script defer src="../js/world.js"></script>
 </body>

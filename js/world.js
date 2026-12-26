@@ -44,6 +44,12 @@
       $$("[data-scene-place]").forEach(function (scene) {
         scene.classList.toggle("is-current", scene.getAttribute("data-scene-place") === id);
       });
+      // Real photographic scenes follow the same place switch (India swaps
+      // Delhi and Jaipur; the other worlds keep their single hero photo).
+      $$("[data-real-scene]").forEach(function (scene) {
+        var key = scene.getAttribute("data-real-scene");
+        scene.classList.toggle("is-current", key === id || key === "all");
+      });
       var placeName = $("[data-place-current]");
       if (placeName) {
         var active = tabs.filter(function (t) { return t.getAttribute("data-place-tab") === id; })[0];
@@ -373,7 +379,84 @@
     setWeather(body.getAttribute("data-weather") || "drizzle", false);
   }
 
+  /* ----------------------------------------------------------------------
+     Real background video — muted, looping, pausable, never competing with
+     the score. Reduced motion and offscreen/hidden states use the photo.
+     ---------------------------------------------------------------------- */
+  function initMedia() {
+    var vids = $$(".wh-video");
+    if (!vids.length) return;
+    var reduced = document.documentElement.classList.contains("reduce-motion");
+    var small = window.matchMedia ? window.matchMedia("(max-width: 760px)") : null;
+    var visible = new Map();
+    function sync() {
+      vids.forEach(function (v) {
+        v.muted = true;
+        var show = !reduced && !document.hidden && visible.get(v) !== false && !(small && small.matches);
+        if (show) {
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {});
+        } else {
+          try { v.pause(); } catch (e) {}
+        }
+      });
+    }
+    vids.forEach(function (v) { visible.set(v, true); });
+    vids.forEach(function (v) {
+      v.addEventListener("error", function () { v.classList.add("is-hidden"); });
+      v.addEventListener("loadeddata", function () { v.classList.remove("is-hidden"); });
+    });
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { visible.set(entry.target, entry.isIntersecting); });
+        sync();
+      }, { threshold: 0.12 });
+      vids.forEach(function (v) { io.observe(v); });
+    }
+    document.addEventListener("moonlit:motion", function (event) {
+      reduced = !!(event.detail && event.detail.reduced);
+      sync();
+    });
+    document.addEventListener("visibilitychange", sync);
+    sync();
+  }
+
+  /* ----------------------------------------------------------------------
+     Embedded inside the homepage world portal: relay internal navigation to
+     the parent so the shared score keeps playing and the URL updates.
+     ---------------------------------------------------------------------- */
+  function initEmbedBridge() {
+    var embedded = false;
+    try { embedded = window.parent !== window && /[?&]embed=1(?:&|$)/.test(location.search); } catch (e) {}
+    if (!embedded) return;
+    document.documentElement.setAttribute("data-embedded", "true");
+    document.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var a = event.target.closest ? event.target.closest("a[href]") : null;
+      if (!a) return;
+      var target = a.getAttribute("target");
+      if (target && target !== "_self") return;
+      var raw = a.getAttribute("href") || "";
+      if (!raw || raw.charAt(0) === "#" || /^(mailto:|tel:|javascript:)/i.test(raw)) return;
+      var url;
+      try { url = new URL(a.href, location.href); } catch (err) { return; }
+      if (url.protocol !== "http:" && url.protocol !== "https:" && url.protocol !== "file:") return;
+      if (url.protocol !== "file:" && url.origin !== location.origin) return;
+      event.preventDefault();
+      try { window.parent.postMessage({ type: "moonlit:link", href: url.href, path: url.pathname + url.search + url.hash }, "*"); } catch (err) {}
+    }, true);
+    window.addEventListener("message", function (event) {
+      var data = event.data || {};
+      if (data.type === "moonlit:focus-main") {
+        var h = document.querySelector("h1");
+        if (h) { h.setAttribute("tabindex", "-1"); try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } }
+      }
+    });
+  }
+
   function boot() {
+    initEmbedBridge();
+    initMedia();
     initPlaces();
     initDrums();
     initBlockPrint();

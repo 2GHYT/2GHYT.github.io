@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>London — A city with its own weather | The Moonlit Route</title>
-  <meta name="description" content="Enter London: the Thames, Greenwich, the Tube roundel and Unit 4004 — with London weather you can change and an original generative soundscape.">
+  <meta name="description" content="Enter London: the Thames, Greenwich, the Tube roundel and Unit 4004 — with London weather you can change, real photography and a recorded British score.">
   <meta name="author" content="Jose Bapfinda Fleury">
   <meta name="theme-color" content="#0c2525">
   <meta property="og:type" content="article">
   <meta property="og:title" content="London — A city with its own weather | The Moonlit Route">
-  <meta property="og:description" content="Enter London: the Thames, Greenwich, the Tube roundel and Unit 4004 — with London weather you can change and an original generative soundscape.">
+  <meta property="og:description" content="Enter London: the Thames, Greenwich, the Tube roundel and Unit 4004 — with London weather you can change, real photography and a recorded British score.">
   <meta property="og:locale" content="en_GB">
   <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/fonts/fonts.css">
@@ -39,7 +39,7 @@
           <div class="world-menu__panel">
             <p class="world-menu__eyebrow">Five shores on the line</p>
             <ul class="world-menu__list">
-              <li><a class="wm-link" href="burundi.html" style="--wm:#f08f69"><span class="wm-num">01</span><span class="wm-info"><strong>Burundi</strong><small>Bujumbura · Gitega</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="india.html" style="--wm:#ffad4d"><span class="wm-num">02</span><span class="wm-info"><strong>India</strong><small>New Delhi · Jaipur</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="dubai.html" style="--wm:#f2d086"><span class="wm-num">03</span><span class="wm-info"><strong>Dubai</strong><small>Dubai · Al Fahidi</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="london.html" style="--wm:#6bc9a7" aria-current="page"><span class="wm-num">04</span><span class="wm-info"><strong>London</strong><small>London · Greenwich</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="ethiopia.html" style="--wm:#ff8a63"><span class="wm-num">05</span><span class="wm-info"><strong>Ethiopia</strong><small>Addis Ababa · Lalibela</small></span><span class="wm-dot" aria-hidden="true"></span></a></li>
+              <li><a class="wm-link" href="burundi.html" style="--wm:#f08f69"><span class="wm-num">01</span><span class="wm-info"><strong>Burundi</strong><small>Nyanza-Lac · Bujumbura</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="india.html" style="--wm:#ffad4d"><span class="wm-num">02</span><span class="wm-info"><strong>India</strong><small>New Delhi · Jaipur</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="dubai.html" style="--wm:#f2d086"><span class="wm-num">03</span><span class="wm-info"><strong>Dubai</strong><small>Dubai · Al Fahidi</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="london.html" style="--wm:#6bc9a7" aria-current="page"><span class="wm-num">04</span><span class="wm-info"><strong>London</strong><small>London · Greenwich</small></span><span class="wm-dot" aria-hidden="true"></span></a></li><li><a class="wm-link" href="ethiopia.html" style="--wm:#ff8a63"><span class="wm-num">05</span><span class="wm-info"><strong>Ethiopia</strong><small>Addis Ababa · Lalibela</small></span><span class="wm-dot" aria-hidden="true"></span></a></li>
             </ul>
             <div class="world-menu__foot"><a href="../index.html#worlds">← The Moon</a><a href="../about-burundi.html#cv">CV &amp; print ↗</a></div>
           </div>
@@ -47,10 +47,10 @@
         <a class="moon-nav__link moon-nav__link--work" href="../index.html#work">Work</a>
         <a class="moon-nav__link moon-nav__link--work" href="../about-burundi.html">About &amp; CV</a>
         <div class="moon-controls">
-          <button class="sound-toggle" type="button" data-sound-toggle aria-pressed="false" aria-label="Turn ambient sound on">
+          <span class="score-chip" data-score-indicator title="Recorded score · always on">
             <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <span class="sound-toggle__label" data-sound-label>Sound off</span>
-          </button>
+            <span class="score-chip__label" data-score-label>Score on</span>
+          </span>
           <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" aria-label="Reduce motion">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 12h4l2.4-6 4.2 12L16 12h5"/></svg>
             <span class="motion-toggle__label" data-motion-label>Motion on</span>
@@ -61,8 +61,10 @@
   </header>
   <main id="main">
     <article class="world">
-    <header class="world-hero" id="top" aria-labelledby="world-title">
-      <div class="world-hero__backdrop" aria-hidden="true"><svg class="wh-scene is-current" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+    <header class="world-hero world-hero--real" id="top" aria-labelledby="world-title">
+      <div class="world-hero__backdrop" aria-hidden="true">
+      <img class="wh-photo is-current" data-real-scene="all" src="../assets/images/worlds/london-hero.webp" alt="" width="2400" height="892" fetchpriority="high" decoding="async">
+<svg class="wh-scene is-current" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
   <defs>
     <linearGradient id="lo-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#051019"/><stop offset=".34" stop-color="#0d222d"/><stop offset=".58" stop-color="#1b3b45"/><stop offset=".74" stop-color="#45636a"/><stop offset=".84" stop-color="#8c7b68"/><stop offset="1" stop-color="#10252a"/></linearGradient>
     <radialGradient id="lo-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(248,204,135,.38)"/><stop offset="1" stop-color="rgba(248,204,135,0)"/></radialGradient>
@@ -125,11 +127,10 @@
         <div class="world-hero__copy">
           <p class="world-eyebrow"><span class="we-num">World 04</span><span class="we-dot"></span><span>London</span><span class="we-dot"></span><span>The flagship</span></p>
           <p class="world-script"><span>Mind the gap</span><small>London</small></p>
-          <h1 class="world-title" id="world-title">A city with<br><em>its own weather.</em></h1>
+          <h1 class="world-title" id="world-title">A city with<br> <em>its own weather.</em></h1>
           <p class="world-lead">London is layers: a Roman wall under a Tube map, rain on a bus window, a museum on Sunday. It is also where Unit 4004 came together — a camera, a mirror, a gate and a very patient test rig.</p>
           <div class="world-hero__actions">
             <a class="btn-gold" href="#places">Step inside <span aria-hidden="true">↓</span></a>
-            <button class="btn-ghost sound-hero" type="button" data-sound-toggle aria-pressed="false" data-label-on="Sound is on" data-label-off="Hear this world"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-sound-label>Hear this world</span></button>
           </div>
           <ul class="world-facts">
             <li><span>Coordinates</span><strong>51.51° N · 0.13° W</strong></li>
@@ -139,7 +140,8 @@
         </div>
         <div class="world-hero__bar">
           <a class="hero-scroll" href="#places"><span>Scroll to enter</span><i aria-hidden="true"></i></a>
-          <span class="hero-soundnote">Original score · rain, soft piano, a distant bell · generated live</span>
+          <span class="hero-soundnote" data-track-credit>Recorded score · always on</span>
+          <span class="hero-photo-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:London_Thames_Sunset_panorama_-_Feb_2008.jpg" target="_blank" rel="noopener noreferrer">Diliff</a> · CC BY 3.0 · Wikimedia Commons</span>
         </div>
       </div>
     </header>
@@ -168,21 +170,7 @@
               <p class="place-voice"><span>Say it</span> <strong>Mind the gap</strong> <small>— the instruction you’ll hear a thousand times</small>. <strong>Cheers</strong> <small>— thanks, or goodbye</small>.</p>
               <p class="place-role">Lived in · the chapter’s home base in the UK. Boroughs and landmarks named here are cultural waypoints, not an itinerary.</p>
             </div>
-            <figure class="place-art"><svg viewBox="0 0 640 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-  <defs><linearGradient id="pa-t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07141e"/><stop offset=".4" stop-color="#14323d"/><stop offset=".66" stop-color="#35565d"/><stop offset=".8" stop-color="#a78868"/><stop offset="1" stop-color="#0c252b"/></linearGradient><radialGradient id="pa-t1g"><stop offset="0" stop-color="rgba(250,210,148,.42)"/><stop offset="1" stop-color="rgba(250,210,148,0)"/></radialGradient></defs>
-  <rect width="640" height="470" fill="url(#pa-t1)"/>
-  <circle cx="470" cy="244" r="150" fill="url(#pa-t1g)"/>
-  <g stroke="#d6b27d" fill="none"><circle cx="470" cy="180" r="70" stroke-width="2.2" opacity=".82"/><circle cx="470" cy="180" r="56" stroke-width="1" opacity=".45"/><path d="M400 232L470 180L540 232" stroke-width="2.4" opacity=".7"/><circle cx="540.0" cy="180.0" r="4.2" fill="#102831" stroke-width="2" opacity=".8"/><circle cx="530.6" cy="215.0" r="4.2" fill="#102831" stroke-width="2" opacity=".8"/><circle cx="505.0" cy="240.6" r="4.2" fill="#102831" stroke-width="2" opacity=".8"/><circle cx="470.0" cy="250.0" r="4.2" fill="#102831" stroke-width="2" opacity=".8"/><circle cx="435.0" cy="240.6" r="4.2" fill="#102831" stroke-width="2" opacity=".8"/><circle cx="409.4" cy="215.0" r="4.2" fill="#102831" stroke-width="2" opacity=".8"/><circle cx="400.0" cy="180.0" r="4.2" fill="#102831" stroke-width="2" opacity=".8"/><circle cx="409.4" cy="145.0" r="4.2" fill="#102831" stroke-width="2" opacity=".8"/><circle cx="435.0" cy="119.4" r="4.2" fill="#102831" stroke-width="2" opacity=".8"/><circle cx="470.0" cy="110.0" r="4.2" fill="#102831" stroke-width="2" opacity=".8"/><circle cx="505.0" cy="119.4" r="4.2" fill="#102831" stroke-width="2" opacity=".8"/><circle cx="530.6" cy="145.0" r="4.2" fill="#102831" stroke-width="2" opacity=".8"/></g>
-  <g fill="#0a1d24"><path d="M28 334V234h56v100ZM88 334V258h76v76ZM170 334V196h26v138ZM200 334V240h98v94ZM310 334V206h42v128ZM356 334V252h64v82ZM426 334V232h32v102ZM520 334V226h50v108Z"/></g>
-  <g fill="#ffdc99" opacity=".82"><rect x="36" y="258" width="5" height="8"/><rect x="76" y="258" width="5" height="8"/><rect x="116" y="258" width="5" height="8"/><rect x="156" y="258" width="5" height="8"/><rect x="196" y="258" width="5" height="8"/><rect x="236" y="258" width="5" height="8"/><rect x="276" y="258" width="5" height="8"/><rect x="316" y="258" width="5" height="8"/><rect x="356" y="258" width="5" height="8"/><rect x="396" y="258" width="5" height="8"/><rect x="436" y="258" width="5" height="8"/><rect x="476" y="258" width="5" height="8"/><rect x="516" y="258" width="5" height="8"/><rect x="36" y="278" width="5" height="8"/><rect x="76" y="278" width="5" height="8"/><rect x="116" y="278" width="5" height="8"/><rect x="156" y="278" width="5" height="8"/><rect x="196" y="278" width="5" height="8"/><rect x="236" y="278" width="5" height="8"/><rect x="276" y="278" width="5" height="8"/><rect x="316" y="278" width="5" height="8"/><rect x="356" y="278" width="5" height="8"/><rect x="396" y="278" width="5" height="8"/><rect x="436" y="278" width="5" height="8"/><rect x="476" y="278" width="5" height="8"/><rect x="516" y="278" width="5" height="8"/></g>
-  <path d="M0 338Q320 316 640 336V470H0Z" fill="#0d2d35"/>
-  <g fill="none" stroke="#ffd794" opacity=".32" stroke-width="1.5"><path d="M20 356q290-16 600 2M70 386q280-14 550 4M150 422q220-12 450 2"/></g>
-  <g fill="#ffd794" opacity=".18"><ellipse cx="470" cy="370" rx="54" ry="2.4"/><ellipse cx="470" cy="398" rx="38" ry="2"/><ellipse cx="472" cy="432" rx="54" ry="2.2"/></g>
-  <g transform="translate(60 330)"><rect x="0" y="0" width="120" height="52" rx="7" fill="#b2322d"/><rect x="10" y="8" width="24" height="18" rx="2" fill="#ffe1a6"/><rect x="40" y="8" width="24" height="18" rx="2" fill="#ffe1a6"/><rect x="70" y="8" width="24" height="18" rx="2" fill="#ffe1a6" opacity=".65"/><circle cx="26" cy="54" r="11" fill="#07161b" stroke="#d5ac77" stroke-width="2"/><circle cx="96" cy="54" r="11" fill="#07161b" stroke="#d5ac77" stroke-width="2"/></g>
-  <g fill="none" stroke="#d4b37e" stroke-width="2" opacity=".5"><path d="M440 320l38-36 38 36M478 284v66"/></g>
-  <g fill="#07181d"><path d="M0 470V400q52-20 86 14t38 56ZM640 470V392q-58-12-94 28t-34 50Z"/></g>
-  <g stroke="#cfdde1" stroke-width="1.1" opacity=".25"><path d="M16 24l-14 58"/><path d="M50 24l-14 58"/><path d="M84 24l-14 58"/><path d="M118 24l-14 58"/><path d="M152 24l-14 58"/><path d="M186 24l-14 58"/><path d="M220 24l-14 58"/><path d="M254 24l-14 58"/><path d="M288 24l-14 58"/><path d="M322 24l-14 58"/><path d="M356 24l-14 58"/><path d="M390 24l-14 58"/><path d="M424 24l-14 58"/><path d="M458 24l-14 58"/><path d="M492 24l-14 58"/><path d="M526 24l-14 58"/><path d="M560 24l-14 58"/><path d="M594 24l-14 58"/><path d="M628 24l-14 58"/><path d="M662 24l-14 58"/></g>
-</svg><figcaption>The Thames · a night bus, a wheel of light and wet pavements</figcaption></figure>
+            <figure class="place-art place-art--photo"><img src="../assets/images/worlds/london-thames.webp" alt="A barge on the River Thames at sunset, silhouetted against an orange sky." width="1300" height="874" loading="lazy" decoding="async"><figcaption>The Thames at sunset <span class="ph-credit"><a href="https://commons.wikimedia.org/wiki/File:Thames_sunset.jpg" target="_blank" rel="noopener noreferrer">Dlloyd</a> · <a href="http://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · Wikimedia Commons</span></figcaption></figure>
           </section>
           <section class="place-panel" id="place-greenwich" role="tabpanel" aria-labelledby="place-tab-greenwich" data-place-panel="greenwich" tabindex="0" hidden>
             <div class="place-copy">
@@ -198,23 +186,34 @@
               <p class="place-voice"><span>Say it</span> <strong>GMT</strong> <small>— Greenwich Mean Time: the clock the world once set itself by</small>.</p>
               <p class="place-role">Cultural waypoint · a Royal Borough of London, home to the Prime Meridian. No visit or residence is claimed.</p>
             </div>
-            <figure class="place-art"><svg viewBox="0 0 640 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-  <defs><linearGradient id="pa-gr1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a26"/><stop offset=".4" stop-color="#1d3a43"/><stop offset=".66" stop-color="#5e665e"/><stop offset=".8" stop-color="#ba8c5c"/><stop offset="1" stop-color="#132a2a"/></linearGradient><radialGradient id="pa-gr1g"><stop offset="0" stop-color="rgba(247,213,157,.4)"/><stop offset="1" stop-color="rgba(247,213,157,0)"/></radialGradient></defs>
-  <rect width="640" height="470" fill="url(#pa-gr1)"/>
-  <g><circle cx="21.5" cy="48.0" r="1.42" fill="#fff6df" opacity="0.36"/><circle cx="31.0" cy="58.6" r="0.75" fill="#fff6df" opacity="0.71"/><circle cx="52.5" cy="16.2" r="0.76" fill="#fff6df" opacity="0.62"/><circle cx="463.9" cy="26.6" r="0.84" fill="#fff6df" opacity="0.27"/><circle cx="283.4" cy="90.1" r="0.71" fill="#fff6df" opacity="0.48"/><circle cx="27.8" cy="87.2" r="0.69" fill="#fff6df" opacity="0.59"/><circle cx="391.7" cy="34.5" r="1.38" fill="#fff6df" opacity="0.70"/><circle cx="341.5" cy="24.0" r="0.92" fill="#fff6df" opacity="0.58"/><circle cx="168.4" cy="50.1" r="1.02" fill="#fff6df" opacity="0.43"/><circle cx="66.2" cy="147.3" r="0.78" fill="#fff6df" opacity="0.39"/><circle cx="199.7" cy="77.8" r="2.06" fill="#fff6df" opacity="0.66"/><circle cx="102.5" cy="66.5" r="1.73" fill="#fff6df" opacity="0.75"/><circle cx="343.9" cy="25.0" r="0.67" fill="#fff6df" opacity="0.43"/><circle cx="215.4" cy="51.7" r="1.09" fill="#fff6df" opacity="0.47"/><circle cx="123.2" cy="35.1" r="1.88" fill="#fff6df" opacity="0.47"/><circle cx="256.2" cy="171.8" r="1.69" fill="#fff6df" opacity="0.45"/><circle cx="447.3" cy="106.3" r="1.25" fill="#fff6df" opacity="0.31"/><circle cx="159.4" cy="124.5" r="1.69" fill="#fff6df" opacity="0.40"/><circle cx="586.0" cy="67.0" r="0.67" fill="#fff6df" opacity="0.29"/><circle cx="52.7" cy="23.1" r="1.27" fill="#fff6df" opacity="0.37"/><circle cx="457.6" cy="51.2" r="0.74" fill="#fff6df" opacity="0.75"/><circle cx="444.4" cy="24.2" r="1.09" fill="#fff6df" opacity="0.68"/><circle cx="515.6" cy="49.4" r="1.88" fill="#fff6df" opacity="0.41"/><circle cx="425.5" cy="139.3" r="1.72" fill="#fff6df" opacity="0.53"/><circle cx="186.8" cy="31.2" r="1.28" fill="#fff6df" opacity="0.42"/><circle cx="304.7" cy="44.3" r="0.89" fill="#fff6df" opacity="0.37"/><circle cx="226.5" cy="95.2" r="1.46" fill="#fff6df" opacity="0.56"/><circle cx="355.0" cy="12.1" r="1.61" fill="#fff6df" opacity="0.35"/><circle cx="32.8" cy="167.5" r="1.46" fill="#fff6df" opacity="0.40"/><circle cx="191.2" cy="59.9" r="1.23" fill="#fff6df" opacity="0.68"/><circle cx="144.7" cy="34.3" r="2.04" fill="#fff6df" opacity="0.74"/><circle cx="396.4" cy="154.9" r="0.70" fill="#fff6df" opacity="0.26"/><circle cx="60.6" cy="168.1" r="1.69" fill="#fff6df" opacity="0.41"/><circle cx="174.5" cy="131.1" r="1.87" fill="#fff6df" opacity="0.48"/><circle cx="270.1" cy="70.9" r="1.33" fill="#fff6df" opacity="0.46"/><circle cx="274.9" cy="126.7" r="1.38" fill="#fff6df" opacity="0.53"/><circle cx="404.6" cy="46.4" r="1.39" fill="#fff6df" opacity="0.42"/><circle cx="579.5" cy="148.2" r="2.03" fill="#fff6df" opacity="0.51"/><circle cx="293.5" cy="30.8" r="1.32" fill="#fff6df" opacity="0.75"/><circle cx="424.8" cy="18.9" r="1.42" fill="#fff6df" opacity="0.64"/><circle cx="354.3" cy="168.9" r="2.05" fill="#fff6df" opacity="0.37"/><circle cx="85.1" cy="84.3" r="1.96" fill="#fff6df" opacity="0.54"/><circle cx="106.0" cy="130.8" r="0.77" fill="#fff6df" opacity="0.40"/><circle cx="372.6" cy="21.2" r="1.82" fill="#fff6df" opacity="0.39"/><circle cx="158.8" cy="72.9" r="1.19" fill="#fff6df" opacity="0.33"/></g>
-  <circle cx="480" cy="150" r="148" fill="url(#pa-gr1g)"/>
-  <path d="M0 360C120 322 228 310 330 324C430 338 520 318 640 278V470H0Z" fill="#1a3b35"/>
-  <g transform="translate(380 194)"><path d="M0 150V92h128v58Z" fill="#d5c7a9"/><path d="M16 92V64q0-34 36-44V8h24v12q36 10 36 44v28Z" fill="#e2d5ba"/><path d="M52 20q0-18 12-20q12 2 12 20Z" fill="#b49a6f"/><path d="M62 0v-20h4v20Z" fill="#b49a6f"/><rect x="34" y="104" width="12" height="24" fill="#173237"/><rect x="82" y="104" width="12" height="24" fill="#173237"/><rect x="102" y="104" width="12" height="24" fill="#173237"/><path d="M32 36h64" stroke="#9b8967" stroke-width="2"/><circle cx="64" cy="52" r="11" fill="#f6d79c"/><circle cx="64" cy="52" r="18" fill="none" stroke="#f6d79c" opacity=".45"/></g>
-  <g fill="#c4b08d"><path d="M180 378V306h50v72Z"/><path d="M190 306l15-22 15 22Z"/></g>
-  <g transform="translate(32 346)"><path d="M0 52h176V70H0Z" fill="#e7bd7b" opacity=".7"/><path d="M10 34h134V52H10Z" fill="#362c23"/><path d="M24 34V0M54 34V6M84 34V0M114 34V8" stroke="#362c23" stroke-width="3"/><path d="M24 2Q84 26 128 8L114 34H24Z" fill="#e6d6b3" opacity=".76"/><path d="M24 2V34" stroke="#362c23" stroke-width="2"/></g>
-  <g stroke="#d6bc90" opacity=".45" fill="none" stroke-width="1.3"><path d="M20 420h602"/><path d="M320 414v52" stroke-dasharray="4 6"/></g>
-  <g fill="none" stroke="#f3d599" opacity=".35" stroke-width="1.7"><circle cx="480" cy="150" r="106" stroke-dasharray="3 11"/></g>
-  <g transform="translate(490 74)" fill="none" stroke="#f1d39b" stroke-width="1.6" opacity=".6"><circle cx="0" cy="0" r="22"/><path d="M0-16V0l11 7"/></g>
-  <g fill="#102b2a"><path d="M0 470V392q46-20 86 10t50 68ZM640 470V388q-70-20-118 24t-42 58Z"/></g>
-  <g fill="none" stroke="#f5d89d" opacity=".28" stroke-width="1.3"><path d="M18 440q160-18 310 0M340 448q140-14 290 0"/></g>
-</svg><figcaption>Greenwich · a time ball, a meridian line and a ship in dry dock</figcaption></figure>
+            <figure class="place-art place-art--photo"><img src="../assets/images/worlds/london-greenwich.webp" alt="A view across Greenwich Park toward the Royal Observatory and the London skyline." width="1300" height="861" loading="lazy" decoding="async"><figcaption>Greenwich Park &amp; the Royal Observatory <span class="ph-credit"><a href="https://commons.wikimedia.org/wiki/File:Greenwich_-_View_SSE_towards_Royal_Observatory_%26_Greenwich_Park.jpg" target="_blank" rel="noopener noreferrer">Txllxt TxllxT</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Wikimedia Commons</span></figcaption></figure>
           </section>
         </div>
+      </div>
+    </section>
+    <section class="world-section world-gallery" id="gallery" aria-labelledby="gallery-title">
+      <div class="container">
+        <header class="ws-head" data-reveal>
+          <div><p class="eyebrow">In the frame · London</p><h2 class="section-h2" id="gallery-title">On the Thames, <em>in real weather.</em></h2></div>
+          <p class="ws-note">Real photographs of the Thames, Greenwich, Tower Bridge and the London Eye. Open-licensed; every credit links to its source.</p>
+        </header>
+        <div class="gallery-grid">
+          <figure class="gallery-item gallery-item--a" data-reveal style="--reveal-delay:0ms"><img src="../assets/images/worlds/london-gallery-1.webp" alt="Tower Bridge reflected in the Thames at sunset, with the City skyline behind." width="1100" height="825" loading="lazy" decoding="async"><figcaption><span>Tower Bridge at sunset</span><small><a href="https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_sunset_(2343134973).jpg" target="_blank" rel="noopener noreferrer">Cristian Bortes</a> · <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener noreferrer">CC BY 2.0</a> · Wikimedia Commons</small></figcaption></figure>
+          <figure class="gallery-item gallery-item--b" data-reveal style="--reveal-delay:60ms"><img src="../assets/images/worlds/london-gallery-2.webp" alt="The London Eye lit in red and blue against a deep blue night sky." width="1100" height="1100" loading="lazy" decoding="async"><figcaption><span>The London Eye after dark</span><small><a href="https://commons.wikimedia.org/wiki/File:London_Eye_at_Night_(long_exposure).JPG" target="_blank" rel="noopener noreferrer">Martin Falbisoner</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a> · Wikimedia Commons</small></figcaption></figure>
+          <figure class="gallery-item gallery-item--c" data-reveal style="--reveal-delay:120ms"><img src="../assets/images/worlds/london-gallery-3.webp" alt="The Cutty Sark sailing ship at Greenwich, photographed from the plaza below." width="1100" height="825" loading="lazy" decoding="async"><figcaption><span>Cutty Sark, Greenwich</span><small><a href="https://commons.wikimedia.org/wiki/File:View_of_the_Cutty_Sark_from_the_Cutty_Sark_Plaza_-_geograph.org.uk_-_6816904.jpg" target="_blank" rel="noopener noreferrer">Robert Lamb</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a> · Wikimedia Commons</small></figcaption></figure>
+          <figure class="gallery-item gallery-item--d" data-reveal style="--reveal-delay:180ms"><img src="../assets/images/worlds/london-gallery-4.webp" alt="The Royal Observatory on its green hill in Greenwich Park, seen from One Tree Hill under a bright sky." width="1100" height="733" loading="lazy" decoding="async"><figcaption><span>The Royal Observatory from One Tree Hill</span><small><a href="https://commons.wikimedia.org/wiki/File:View_of_the_Royal_Observatory_Greenwich_from_One_Tree_Hill_in_Greenwich_Park,_London,_20260719_0940_4508.jpg" target="_blank" rel="noopener noreferrer">Jakub Hałun</a> · <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Wikimedia Commons</small></figcaption></figure>
+          <figure class="gallery-item gallery-item--e" data-reveal style="--reveal-delay:240ms"><img src="../assets/images/worlds/london-gallery-5.webp" alt="A red London bus and a white service van on rain-slicked Ludgate Hill, umbrella-carrying pedestrians and a black lamp post in the foreground." width="1100" height="619" loading="lazy" decoding="async"><figcaption><span>Ludgate Hill in the rain</span><small><a href="https://commons.wikimedia.org/wiki/File:A_London_bus_on_Ludgate_Hill.png" target="_blank" rel="noopener noreferrer">Sebastiandoe5</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Wikimedia Commons</small></figcaption></figure>
+        </div>
+        <div class="gallery-video" data-reveal>
+          <div class="gallery-video__media"><video class="wh-video gallery-video__clip" muted loop playsinline preload="metadata" poster="../assets/images/worlds/london-thames.webp" aria-label="Video: close view of wind-driven waves on the surface of the River Thames." tabindex="-1"><source src="../assets/video/london-waves.mp4" type="video/mp4"></video></div>
+          <div class="gallery-video__copy">
+            <p class="eyebrow">In motion · real footage</p>
+            <h3>Waves on the Thames.</h3>
+            <p>Wind against tide on Greenwich Reach — a small moving study of the river that gives this city its weather.</p>
+            <p class="gallery-video__credit">Video: <a href="https://commons.wikimedia.org/wiki/File:Waves_on_the_Thames.webm" target="_blank" rel="noopener noreferrer">Secretlondon</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Wikimedia Commons</p>
+          </div>
+        </div>
+$1Photographs via Wikimedia Commons. Every credit above links to the original file page and its licence — please follow those links for full attribution and reuse terms.</p>
       </div>
     </section>
     <section class="world-section world-culture" id="culture" aria-labelledby="culture-title">
@@ -322,7 +321,13 @@
             <li><a href="https://www.britannica.com/place/London" target="_blank" rel="noopener noreferrer">Britannica — London <span aria-hidden="true">↗</span></a></li>
             <li><a href="https://www.towerhamlets.gov.uk/" target="_blank" rel="noopener noreferrer">Tower Hamlets Council — Brick Lane &amp; Banglatown <span aria-hidden="true">↗</span></a></li>
           </ul>
-        </div>
+                  <div class="world-credit">
+            <p class="world-credit__eyebrow">Music &amp; photography credits</p>
+            <p>Music: <span data-track-full>Recorded score — always on. See the track credit link.</span></p>
+            <p>Photography: Dlloyd (CC BY-SA 3.0); motion: Secretlondon — "Waves on the Thames" — Txllxt TxllxT (CC BY-SA 4.0); Cristian Bortes (CC BY 2.0); Martin Falbisoner (CC BY-SA 3.0); Robert Lamb (CC BY-SA 2.0); Jakub Hałun (CC BY 4.0); Sebastiandoe5 (CC BY-SA 4.0); Diliff (CC BY 3.0) — all via <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>. Each image above links directly to its file page and licence.</p>
+            <p>Audio note: tracks are loop-ready edits (trim, fades, loudness matching, 128 kbps). Edits of CC BY-SA material are shared under the same licence; full notes appear on each linked track page.</p>
+          </div>
+</div>
       </details>
       </div>
     </section>
@@ -368,7 +373,7 @@
       </nav>
       <div class="footer-col">
         <p class="footer-head">A note on sound</p>
-        <p>Every world has an original score synthesised live in your browser. No recordings, no downloads, no autoplay — turn it on whenever you like.</p>
+        <p>Every world carries a real, openly licensed traditional recording chosen for that place. The score starts with your first tap and keeps playing as you move between worlds — no mute switch, no generated filler.</p>
         <p style="margin-top:10px"><a href="https://github.com/2GHYT" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></p>
       </div>
     </div>
@@ -378,7 +383,9 @@
       <a href="../index.html#worlds">Back to the moon ↑</a>
     </div>
   </footer>
+  <script defer src="../assets/data/tracks.js"></script>
   <script defer src="../js/soundscape.js"></script>
+  <script defer src="../js/music.js"></script>
   <script defer src="../js/story-ui.js"></script>
   <script defer src="../js/world.js"></script>
 </body>

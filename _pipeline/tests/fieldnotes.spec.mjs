@@ -8,6 +8,9 @@ test.describe("Field notebooks and CV — the deeper pages stay connected", () =
     await page.waitForTimeout(500);
     await expect(page.locator("h1")).toContainText("Begin where");
     await expect(page.locator("#cv")).toHaveCount(1);
+    await expect(page.locator("#bio")).toContainText("Nyanza-Lac");
+    await expect(page.locator("#bio")).toContainText("Lake Tanganyika");
+    await expect(page.locator("body")).not.toContainText("Gitega");
     await expect(page.locator("body")).toContainText("Living from Burundi to India, Dubai, and London taught me how to adapt to anything.");
     await expect(page.locator(".mini-route a")).toHaveCount(5);
     await expect(page.locator(".nav-back")).toHaveAttribute("href", "./index.html#worlds");

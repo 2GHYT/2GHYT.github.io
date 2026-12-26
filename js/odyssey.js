@@ -63,10 +63,22 @@
     mapError: false,
     filter: "all",
     paletteOpen: false,
-    starsRunning: false
+    starsRunning: false,
+    touring: false,
+    opening: false,
+    mapEngine: "3d-globe",
+    tourStep: 0,
+    portalOpen: false,
+    portalId: null
   };
 
   var mapApi = null;
+  var HOME_BASE = new URL("./", location.href).href;
+  var HOME_TITLE = document.title;
+  var HOME_SCROLL = 0;
+  var portalId = null;
+  var portalLoadTimer = 0;
+  var portalToken = 0;
   var els = {
     overture: $("[data-overture]"),
     header: $("[data-moon-header]"),
@@ -102,7 +114,11 @@
     palette: $("[data-palette]"),
     paletteInput: $("[data-palette-input]"),
     paletteList: $("[data-palette-list]"),
-    paletteEmpty: $("[data-palette-empty]")
+    paletteEmpty: $("[data-palette-empty]"),
+    skipIntro: $("[data-skip-intro]"),
+    pins: $$("[data-globe-pin]"),
+    portal: $("[data-world-portal]"),
+    worldFrame: $("[data-world-frame]")
   };
 
   /* ----------------------------------------------------------------------
@@ -123,6 +139,18 @@
      Overture
      ---------------------------------------------------------------------- */
   var OVERTURE_KEY = "moonlit-entered";
+  var introToken = 0;
+  var introTimers = [];
+  function clearIntroTimers() {
+    introTimers.forEach(function (id) { window.clearTimeout(id); });
+    introTimers = [];
+  }
+  function later(fn, ms) {
+    var token = introToken;
+    var id = window.setTimeout(function () { if (token === introToken) fn(); }, ms);
+    introTimers.push(id);
+    return id;
+  }
   function safeSession(key, value) {
     try {
       if (value === undefined) return sessionStorage.getItem(key);
@@ -150,49 +178,343 @@
   }
   function trapOverture(event) {
     if (event.key !== "Tab") return;
-    var items = $$("[data-enter]", els.overture);
+    var items = $$("[data-enter], a[href], button:not([disabled])", els.overture);
     if (!items.length) return;
     var first = items[0];
     var last = items[items.length - 1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   }
-  function hideOverture(mode) {
-    if (!els.overture || !state.overtureOpen) return;
+
+  function finishOverture() {
+    if (!els.overture) return;
+    els.overture.hidden = true;
+    els.overture.classList.remove("is-parting", "is-leaving");
+    document.body.classList.remove("is-locked");
+    setInert(false);
     state.overtureOpen = false;
-    if (window.MoonlitSound) {
-      if (mode === "sound") window.MoonlitSound.enable();
-      else window.MoonlitSound.disable();
-    }
+    if (els.lineSvg) els.lineSvg.style.opacity = "";
+    scheduleLine();
+  }
+
+  function beginFromClouds() {
+    if (state.opening || state.navigating) return;
+    state.opening = true;
+    introToken += 1;
+    clearIntroTimers();
     safeSession(OVERTURE_KEY, "1");
-    els.overture.classList.add("is-leaving");
-    var wait = reduce() ? 0 : 540;
-    window.setTimeout(function () {
-      els.overture.hidden = true;
-      els.overture.classList.remove("is-leaving");
-      document.body.classList.remove("is-locked");
-      setInert(false);
-      scene.classList.add("is-entered");
-      scene.setAttribute("data-entered", "true");
-      state.entered = true;
-      if (els.lineSvg) els.lineSvg.style.opacity = "";
-      scheduleLine();
-      if (els.castBtn) { try { els.castBtn.focus({ preventScroll: true }); } catch (e) { els.castBtn.focus(); } }
-    }, wait);
+    if (window.MoonlitMusic) { try { window.MoonlitMusic.ensurePlaying(); } catch (e) {} }
+    if (window.MoonlitSound) { try { window.MoonlitSound.enable(); } catch (e) {} }
+    scene.classList.add("is-entered");
+    scene.setAttribute("data-entered", "true");
+    state.entered = true;
+    if (els.skipIntro) els.skipIntro.hidden = false;
+    if (reduce()) {
+      finishOverture();
+      skipIntro();
+      return;
+    }
+    els.overture.classList.add("is-parting");
+    later(finishOverture, 1180);
+    later(runOpening, 1620);
+  }
+
+  function runOpening() {
+    if (!state.opening || state.navigating) return;
+    if (!mapApi || !state.mapReady) { later(runOpening, 140); return; }
+    if (reduce()) { skipIntro(); return; }
+    scene.classList.add("is-taking");
+    if (els.status) els.status.textContent = "The fisher lifts the rod, leans back, and takes aim at Nyanza-Lac…";
+    later(openingCast, 1000);
+  }
+
+  function openingCast() {
+    if (!state.opening || state.casting || state.navigating) return;
+    var id = state.selected || order[0];
+    if (!id || !regions[id]) return;
+    state.casting = true;
+    scene.classList.add("is-casting");
+    hideTooltip();
+    if (window.MoonlitSound) window.MoonlitSound.fx("cast");
+    if (els.status) els.status.textContent = "The line flies to “ + regions[id].label + ”…";
+    animateLineTo(id, 1060, function (hitPoint) {
+      state.casting = false;
+      scene.classList.remove("is-casting", "is-taking");
+      if (els.hook) els.hook.hidden = true;
+      if (els.line) { els.line.style.strokeDasharray = "3 8"; els.line.style.strokeDashoffset = "0"; els.line.style.opacity = "1"; }
+      if (els.lineGlow) { els.lineGlow.style.strokeDasharray = ""; els.lineGlow.style.strokeDashoffset = ""; els.lineGlow.style.opacity = "0.34"; }
+      if (window.MoonlitSound) window.MoonlitSound.fx("hit");
+      rippleAt(hitPoint);
+      later(startTour, 520);
+    });
+  }
+
+  function startTour() {
+    if (!state.opening || state.navigating) return;
+    state.touring = true;
+    state.tourStep = 0;
+    scene.classList.add("is-touring");
+    var seq = order.slice();
+    function step() {
+      if (!state.touring) return;
+      var id = seq[state.tourStep];
+      if (!id) { finishTour(); return; }
+      state.tourStep += 1;
+      select(id, { silent: true, noMusic: true });
+      if (window.MoonlitSound) window.MoonlitSound.fx("select", { freq: id === "india" ? 880 : id === "london" ? 659.25 : id === "ethiopia" ? 739.99 : 783.99 });
+      if (mapApi) mapApi.focusRegion(id, 820);
+      if (els.status) els.status.textContent = "The line points to " + regions[id].label + " — " + (regions[id].placesLabel || "") + ".";
+      later(function () {
+        if (state.tourStep >= seq.length) finishTour();
+        else step();
+      }, 1320);
+    }
+    step();
+  }
+
+  function finishTour() {
+    if (!state.touring) return;
+    state.touring = false;
+    state.opening = false;
+    scene.classList.remove("is-touring");
+    var home = order[0] || state.selected;
+    if (home) {
+      select(home, { silent: true, noMusic: true });
+      setThemeFor(home);
+      if (mapApi) mapApi.focusRegion(home, 680);
+    }
+    if (els.skipIntro) els.skipIntro.hidden = true;
+    if (els.status) els.status.textContent = "The line rests at Nyanza-Lac. Choose another shore, or cast to enter Burundi.";
+    if (els.castBtn) { try { els.castBtn.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function skipIntro() {
+    if (!state.opening && !state.touring && !state.casting) return;
+    introToken += 1;
+    clearIntroTimers();
+    state.opening = false;
+    state.touring = false;
+    state.casting = false;
+    scene.classList.remove("is-taking", "is-casting", "is-touring");
+    if (els.overture && state.overtureOpen) finishOverture();
+    if (els.skipIntro) els.skipIntro.hidden = true;
+    if (els.hook) els.hook.hidden = true;
+    if (els.ripple) els.ripple.hidden = true;
+    if (els.line) { els.line.style.strokeDasharray = "3 8"; els.line.style.strokeDashoffset = "0"; els.line.style.opacity = "1"; }
+    if (els.lineGlow) { els.lineGlow.style.strokeDasharray = ""; els.lineGlow.style.strokeDashoffset = ""; els.lineGlow.style.opacity = "0.34"; }
+    var id = state.selected || order[0];
+    if (id) {
+      select(id, { silent: true, noMusic: true });
+      setThemeFor(id);
+      if (mapApi) { mapApi.setAutoRotate(!reduce()); mapApi.focusRegion(id, 500); }
+    }
+    if (els.status) els.status.textContent = "The line rests on " + (regions[id] ? regions[id].label : "the globe") + ". Choose a shore or cast the line.";
+    scheduleLine();
+    if (els.castBtn) { try { els.castBtn.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  /* ----------------------------------------------------------------------
+     World portal — opens a world without unloading the moon or the score.
+     HTTP uses real paths via history.pushState; file:// uses #world/<id>.
+     Incoming links from inside the iframe are relayed to switch worlds while
+     the single parent recording crossfades and continues.
+     ---------------------------------------------------------------------- */
+  function worldUrl(id) { return new URL("worlds/" + id + ".html", HOME_BASE).href; }
+  function isHttp() { return location.protocol === "http:" || location.protocol === "https:"; }
+  function embeddedIdFromHash() {
+    var m = (location.hash || "").match(/^#world\/([a-z]+)/i);
+    return m && regions[m[1].toLowerCase()] ? m[1].toLowerCase() : null;
+  }
+  function pushWorldHistory(id) {
+    var stateObj = { moonlitWorld: id };
+    if (isHttp()) {
+      try { history.pushState(stateObj, "", worldUrl(id)); return; } catch (e) {}
+    }
+    try { history.pushState(stateObj, "", "#world/" + id); }
+    catch (e) { try { location.hash = "#world/" + id; } catch (e2) {} }
+  }
+
+  function loadPortalFrame(id) {
+    var url = worldUrl(id) + "?embed=1";
+    // location.replace on the child avoids adding an iframe history entry,
+    // so the browser Back button follows the parent's world history cleanly.
+    try {
+      if (els.worldFrame.contentWindow) {
+        els.worldFrame.contentWindow.location.replace(url);
+        return;
+      }
+    } catch (e) {}
+    els.worldFrame.src = url;
+  }
+
+  function openWorldPortal(id, opts) {
+    opts = opts || {};
+    if (!regions[id]) return;
+    if (!els.portal || !els.worldFrame) { window.location.href = worldUrl(id); return; }
+    if (state.portalOpen && portalId === id) return;
+    if (!opts.fromHistory) {
+      HOME_SCROLL = window.scrollY || window.pageYOffset || 0;
+      pushWorldHistory(id);
+    }
+    portalId = id;
+    state.portalId = id;
+    state.portalOpen = true;
+    state.navigating = true;
+    state.casting = false;
+    state.opening = false;
+    state.touring = false;
+    state.entered = true;
+    scene.classList.add("is-entered");
+    scene.classList.remove("is-casting", "is-taking", "is-touring");
+    if (els.skipIntro) els.skipIntro.hidden = true;
+    if (els.hook) els.hook.hidden = true;
+    if (els.ripple) els.ripple.hidden = true;
+    hideTooltip();
+    setInert(true);
+    document.body.classList.add("world-open");
+    els.portal.hidden = false;
+    els.portal.setAttribute("aria-label", (regions[id].label || id) + " world");
+    els.worldFrame.title = (regions[id].label || id) + " world";
+    if (mapApi && mapApi.setAutoRotate) mapApi.setAutoRotate(false);
+    if (typeof stopStars === "function") stopStars();
+    setThemeFor(id);
+    var token = ++portalToken;
+    els.worldFrame.dataset.worldId = id;
+    els.worldFrame.onload = function () { if (token === portalToken && portalId === id) finishPortalLoad(id); };
+    loadPortalFrame(id);
+    window.clearTimeout(portalLoadTimer);
+    portalLoadTimer = window.setTimeout(function () { if (token === portalToken && portalId === id) finishPortalLoad(id); }, 5000);
+    window.requestAnimationFrame(function () { if (token === portalToken && state.portalOpen) els.portal.classList.add("is-active"); });
+  }
+
+  function finishPortalLoad(id) {
+    if (!state.portalOpen || portalId !== id) return;
+    window.clearTimeout(portalLoadTimer);
+    state.navigating = false;
+    state.casting = false;
+    if (els.portal) els.portal.classList.add("is-active");
+    try {
+      document.title = (regions[id].label || id) + " — " + metaFor(id).tagline + " | The Moonlit Route";
+    } catch (e) {}
+    if (els.departure && !els.departure.hidden) {
+      els.departure.classList.remove("is-active");
+      window.setTimeout(function () { if (state.portalOpen) els.departure.hidden = true; }, 380);
+    }
+    try { els.worldFrame.focus({ preventScroll: true }); } catch (e) { try { els.worldFrame.focus(); } catch (e2) {} }
+    try { if (els.worldFrame.contentWindow) els.worldFrame.contentWindow.postMessage({ type: "moonlit:focus-main" }, "*"); } catch (e) {}
+    var theme = (regions[id] && regions[id].sound) || id;
+    if (window.MoonlitMusic) window.MoonlitMusic.setTheme(theme);
+  }
+
+  function switchPortalWorld(id, opts) {
+    opts = opts || {};
+    if (!regions[id] || !state.portalOpen) return;
+    if (portalId === id) return;
+    if (!opts.fromHistory) pushWorldHistory(id);
+    portalId = id;
+    state.portalId = id;
+    state.navigating = true;
+    if (els.departure) { els.departure.hidden = true; els.departure.classList.remove("is-active"); }
+    setThemeFor(id);
+    var token = ++portalToken;
+    els.worldFrame.onload = function () { if (token === portalToken && portalId === id) finishPortalLoad(id); };
+    loadPortalFrame(id);
+    window.clearTimeout(portalLoadTimer);
+    portalLoadTimer = window.setTimeout(function () { if (token === portalToken && portalId === id) finishPortalLoad(id); }, 5000);
+  }
+
+  function closeWorldPortal() {
+    if (!state.portalOpen) return;
+    var lastId = portalId;
+    portalToken += 1;
+    window.clearTimeout(portalLoadTimer);
+    state.portalOpen = false;
+    state.portalId = null;
+    state.navigating = false;
+    state.casting = false;
+    state.opening = false;
+    state.touring = false;
+    portalId = null;
+    if (els.portal) { els.portal.hidden = true; els.portal.classList.remove("is-active"); }
+    if (els.worldFrame) {
+      try { els.worldFrame.onload = null; } catch (e) {}
+      try {
+        var fdoc = els.worldFrame.contentDocument;
+        if (fdoc) fdoc.querySelectorAll("video").forEach(function (v) { try { v.pause(); } catch (err) {} });
+      } catch (e) {}
+    }
+    if (els.departure) { els.departure.hidden = true; els.departure.classList.remove("is-active"); }
+    document.body.classList.remove("world-open");
+    setInert(false);
+    state.casting = false;
+    state.navigating = false;
+    unlockControls();
+    document.title = HOME_TITLE;
+    if (lastId && regions[lastId]) {
+      state.selected = null;
+      select(lastId, { silent: true, noMusic: true });
+      setThemeFor(lastId);
+      if (mapApi) {
+        if (mapApi.setAutoRotate) mapApi.setAutoRotate(!reduce());
+        if (mapApi.focusRegion) mapApi.focusRegion(lastId, 0);
+        if (mapApi.setActiveRegion) mapApi.setActiveRegion(lastId);
+      }
+    }
+    if (typeof startStars === "function") startStars();
+    window.scrollTo(0, HOME_SCROLL || 0);
+    scheduleLine();
+    if (els.castBtn) window.setTimeout(function () { try { els.castBtn.focus({ preventScroll: true }); } catch (e) {} }, 40);
+  }
+
+  function onPortalMessage(event) {
+    if (!state.portalOpen || !els.worldFrame || event.source !== els.worldFrame.contentWindow) return;
+    var data = event.data || {};
+    if (data.type === "moonlit:world-theme" && data.id && regions[data.id]) { setThemeFor(data.id); return; }
+    if (data.type === "moonlit:link" && data.path) {
+      var m = String(data.path).match(/\/worlds\/([a-z]+)\.html(?:$|[?#])/i);
+      if (m && regions[m[1]]) { switchPortalWorld(m[1], { fromHistory: false }); return; }
+      if (data.href) window.location.href = data.href;
+    }
+  }
+
+  function syncPortalFromLocation() {
+    var id = embeddedIdFromHash();
+    if (isHttp()) {
+      var st = history.state;
+      if (st && st.moonlitWorld && regions[st.moonlitWorld]) id = st.moonlitWorld;
+      else if (!state.portalOpen) return;
+    } else if (!id && !state.portalOpen) { return; }
+    if (id && regions[id]) {
+      if (state.portalOpen) switchPortalWorld(id, { fromHistory: true });
+      else openWorldPortal(id, { fromHistory: true, initial: true });
+    } else if (state.portalOpen) {
+      closeWorldPortal();
+    }
+  }
+
+  function initPortal() {
+    if (!els.portal || !els.worldFrame) return;
+    window.addEventListener("message", onPortalMessage);
+    window.addEventListener("popstate", syncPortalFromLocation);
+    window.addEventListener("hashchange", syncPortalFromLocation);
   }
 
   function initOverture() {
     var params = new URLSearchParams(window.location.search || "");
-    var skip = params.get("intro") === "0" || safeSession(OVERTURE_KEY) === "1";
+    var skip = params.get("intro") === "0" || safeSession(OVERTURE_KEY) === "1" || !!embeddedIdFromHash();
     if (!els.overture) {
       scene.classList.add("is-entered");
       state.entered = true;
       return;
     }
-    $$("[data-enter]", els.overture).forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        hideOverture(btn.getAttribute("data-enter") === "sound" ? "sound" : "silent");
-      });
+    var enterBtn = els.overture.querySelector("[data-enter]");
+    if (enterBtn) enterBtn.addEventListener("click", beginFromClouds);
+    if (els.skipIntro) els.skipIntro.addEventListener("click", skipIntro);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && (state.opening || state.touring)) {
+        event.preventDefault();
+        skipIntro();
+      }
     });
     if (skip) {
       els.overture.hidden = true;
@@ -362,10 +684,10 @@
      Selection, line and tooltip
      ---------------------------------------------------------------------- */
   function setThemeFor(id) {
-    if (window.MoonlitSound) {
-      var r = regions[id];
-      window.MoonlitSound.setTheme((r && r.sound) || id);
-    }
+    var r = regions[id];
+    var theme = (r && r.sound) || id;
+    if (window.MoonlitSound) window.MoonlitSound.setTheme(theme);
+    if (window.MoonlitMusic) window.MoonlitMusic.setTheme(theme);
   }
 
   function select(id, opts) {
@@ -392,7 +714,7 @@
     if (mapApi) mapApi.setActiveRegion(id);
     hideTooltip();
     if (changed) {
-      if (!opts.silent && state.entered) {
+      if (!opts.silent && state.entered && !opts.noMusic) {
         setThemeFor(id);
         if (window.MoonlitSound) window.MoonlitSound.fx("select", { freq: id === "india" ? 880 : id === "london" ? 659.25 : id === "ethiopia" ? 739.99 : 783.99 });
       }
@@ -438,7 +760,7 @@
     if (!local) return null;
     var r = els.mapStage.getBoundingClientRect();
     var sr = lineOrigin();
-    return { x: local.x + r.left - sr.left, y: local.y + r.top - sr.top, stageW: r.width, stageH: r.height, rect: r, sr: sr };
+    return { x: local.x + r.left - sr.left, y: local.y + r.top - sr.top, visible: local.visible !== false, stageW: r.width, stageH: r.height, rect: r, sr: sr };
   }
   function curve(s, t) {
     var dx = t.x - s.x;
@@ -466,13 +788,7 @@
     var t = pinPoint(state.selected);
     setSvgViewBox();
     if (!s || !t) { els.line.style.opacity = "0"; if (els.lineGlow) els.lineGlow.style.opacity = "0"; return; }
-    var r = els.mapStage.getBoundingClientRect();
-    var sr = lineOrigin();
-    var cx = r.width / 2;
-    var cy = r.height / 2;
-    var rad = Math.min(r.width, r.height) / 2;
-    var distC = Math.hypot(t.x - (r.left - sr.left + cx), t.y - (r.top - sr.top + cy));
-    var visible = distC <= rad - 8;
+    var visible = t.visible !== false;
     var c = curve(s, t);
     els.line.setAttribute("d", c.d);
     if (els.lineGlow) els.lineGlow.setAttribute("d", c.d);
@@ -495,6 +811,11 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { scheduleLine(); });
     window.setTimeout(scheduleLine, 600);
     window.setTimeout(scheduleLine, 1400);
+    // Track the slowly auto-rotating globe even if the engine only fires
+    // onCamera for user input. scheduleLine is rAF-throttled.
+    window.setInterval(function () {
+      if (state.entered && !state.casting && !state.navigating && !state.portalOpen) scheduleLine();
+    }, 90);
   }
 
   /* ----------------------------------------------------------------------
@@ -525,7 +846,7 @@
     if (els.mapError) els.mapError.hidden = false;
     if (els.mapStage) { els.mapStage.setAttribute("data-map-ready", "false"); els.mapStage.setAttribute("aria-busy", "false"); }
     els.mapTools.forEach(function (b) { b.disabled = true; });
-    if (els.status) els.status.textContent = "The earth map could not start. Every shore is still available in the list below.";
+    if (els.status) els.status.textContent = "The 3D globe could not start. Every shore is still available in the list below.";
     if (els.lineSvg) els.lineSvg.style.opacity = "0";
   }
 
@@ -533,15 +854,13 @@
     if (!window.AtlasMap || !window.WORLD_ATLAS_DATA || !els.mapStage) { mapFailed(); return; }
     try {
       mapApi = window.AtlasMap.init(els.mapStage, {
-        fitInsets: function (w, h) {
-          return { left: w * 0.17, right: w * 0.17, top: h * 0.18, bottom: h * 0.2 };
-        },
         onHover: function (id, point) {
-          if (state.casting || state.navigating) return;
+          if (state.casting || state.navigating || state.touring || state.opening) return;
           if (id && point) showTooltip(id, point);
           else hideTooltip();
         },
         onCountryClick: function (id) {
+          if (state.opening || state.touring) skipIntro();
           if (state.casting || state.navigating) return;
           if (state.selected !== id) select(id, { silent: true });
           cast(id);
@@ -554,7 +873,13 @@
       if (els.mapStage) els.mapStage.setAttribute("aria-busy", "false");
       if (els.mapTools) els.mapTools.forEach(function (b) { b.disabled = false; });
       if (els.mapError) els.mapError.hidden = true;
+      scene.classList.add("is-map-ready");
       if (state.selected) mapApi.setActiveRegion(state.selected);
+      if (window.innerWidth < 760 && mapApi.setLayers) mapApi.setLayers({ labels: false });
+      if (mapApi.setAutoRotate) mapApi.setAutoRotate(!reduce());
+      if (els.mapStage) els.mapStage.addEventListener("pointerdown", function () {
+        if (state.opening || state.touring) skipIntro();
+      }, true);
       els.mapTools.forEach(function (btn) {
         btn.addEventListener("click", function () {
           if (!mapApi) return;
@@ -564,7 +889,7 @@
           } else {
             mapApi.resetView();
           }
-          if (els.status) els.status.textContent = "Earth view adjusted. Drag to pan; the highlighted countries are clickable.";
+          if (els.status) els.status.textContent = "Globe view adjusted. Drag to spin the globe; the glowing places are clickable.";
         });
       });
       scheduleLine();
@@ -573,7 +898,7 @@
     } catch (err) {
       mapApi = null;
       mapFailed();
-      if (window.console && console.error) console.error("Moonlit map:", err);
+      if (window.console && console.error) console.error("Moonlit globe:", err);
     }
   }
 
@@ -584,7 +909,9 @@
     els.shoreButtons.forEach(function (btn) {
       btn.addEventListener("click", function () {
         var id = btn.getAttribute("data-shore");
-        if (!id || state.casting || state.navigating) return;
+        if (!id) return;
+        if (state.opening || state.touring) skipIntro();
+        if (state.casting || state.navigating) return;
         if (state.selected === id) {
           // A second press on the selected shore casts the line.
           cast(id);
@@ -595,7 +922,12 @@
       btn.addEventListener("mouseenter", function () {
         if (state.casting || state.navigating) return;
         var id = btn.getAttribute("data-shore");
+        if (window.MoonlitMusic && id) window.MoonlitMusic.preload((regions[id] && regions[id].sound) || id);
         if (mapApi && id && id !== state.selected) mapApi.setActiveRegion(id);
+      });
+      btn.addEventListener("focus", function () {
+        var id = btn.getAttribute("data-shore");
+        if (window.MoonlitMusic && id) window.MoonlitMusic.preload((regions[id] && regions[id].sound) || id);
       });
       btn.addEventListener("mouseleave", function () {
         if (state.casting || state.navigating) return;
@@ -609,7 +941,7 @@
     document.addEventListener("keydown", function (event) {
       if (event.defaultPrevented) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (state.overtureOpen || state.paletteOpen) return;
+      if (state.overtureOpen || state.paletteOpen || state.opening || state.touring) return;
       var tgt = event.target;
       if (tgt && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.tagName === "SELECT" || tgt.isContentEditable)) return;
       if (state.casting || state.navigating) return;
@@ -631,6 +963,15 @@
     scene.setAttribute("aria-busy", "true");
   }
 
+  function unlockControls() {
+    els.shoreButtons.forEach(function (b) { b.disabled = false; });
+    if (els.castBtn) els.castBtn.disabled = false;
+    scene.setAttribute("aria-busy", "false");
+    if (els.castKicker) els.castKicker.textContent = "Ready when you are";
+    var current = regions[state.selected];
+    if (els.castLabel && current) els.castLabel.textContent = "Cast to " + (current.label || state.selected);
+  }
+
   function showDeparture(id, wait) {
     if (state.navigating) return;
     state.navigating = true;
@@ -646,76 +987,37 @@
         requestAnimationFrame(function () { els.departure.classList.add("is-active"); });
       });
     }
-    var href = meta.href;
-    window.setTimeout(function () { window.location.href = href; }, wait);
+    window.setTimeout(function () { openWorldPortal(id); }, wait);
   }
 
-  function finishCast(id, impactPoint) {
-    if (!state.casting) return;
-    state.casting = false;
-    scene.classList.remove("is-casting");
-    if (els.hook) els.hook.hidden = true;
-    if (els.line) { els.line.style.opacity = "1"; els.line.style.strokeDasharray = "3 8"; els.line.style.strokeDashoffset = "0"; }
-    if (els.lineGlow) els.lineGlow.style.opacity = "0.34";
-    if (window.MoonlitSound) window.MoonlitSound.fx("hit");
-    if (impactPoint && els.ripple) {
-      els.ripple.hidden = false;
-      els.ripple.setAttribute("transform", "translate(" + impactPoint.x.toFixed(1) + " " + impactPoint.y.toFixed(1) + ")");
-      $$("circle", els.ripple).forEach(function (c, i) {
-        try {
-          c.animate(
-            [{ r: "3px", opacity: 0.95, strokeWidth: "2.4px" }, { r: "54px", opacity: 0, strokeWidth: "0.6px" }],
-            { duration: 860, delay: i * 130, easing: "cubic-bezier(.2,.7,.2,1)", fill: "both" }
-          );
-        } catch (e) {}
-      });
-      window.setTimeout(function () { els.ripple.hidden = true; }, 1400);
-    }
-    window.setTimeout(function () { showDeparture(id, reduce() ? 60 : 360); }, reduce() ? 0 : 180);
+  function rippleAt(point) {
+    if (!point || !els.ripple) return;
+    els.ripple.hidden = false;
+    els.ripple.setAttribute("transform", "translate(" + point.x.toFixed(1) + " " + point.y.toFixed(1) + ")");
+    $$("circle", els.ripple).forEach(function (c, i) {
+      try {
+        c.animate(
+          [{ r: "3px", opacity: 0.95, strokeWidth: "2.4px" }, { r: "54px", opacity: 0, strokeWidth: "0.6px" }],
+          { duration: 860, delay: i * 130, easing: "cubic-bezier(.2,.7,.2,1)", fill: "both" }
+        );
+      } catch (e) {}
+    });
+    window.setTimeout(function () { els.ripple.hidden = true; }, 1400);
   }
 
-  function cast(id) {
-    if (state.casting || state.navigating || state.overtureOpen) return;
-    id = id || state.selected;
-    if (!id || !regions[id]) return;
-    if (state.selected !== id) select(id, { silent: true });
-    else scene.style.setProperty("--active-rgb", metaFor(id).rgb);
-    setThemeFor(id);
-    state.casting = true;
-    state.castingId = id;
-    scene.classList.add("is-casting");
-    lockControls();
-    hideTooltip();
-    var region = regions[id];
-    if (els.status) els.status.textContent = "Casting the line to " + region.label + ". Opening the " + region.label + " world.";
-    if (window.MoonlitSound) {
-      if (window.MoonlitSound.isEnabled()) window.MoonlitSound.fx("cast");
-    }
-    var reduced = reduce();
-    if (reduced || state.mapError || !mapApi) {
-      state.casting = false;
-      if (els.status) els.status.textContent = "Opening the " + region.label + " world.";
-      if (reduced) window.setTimeout(function () { showDeparture(id, 100); }, 80);
-      else showDeparture(id, 340);
-      return;
-    }
-
-    // Focus the map on the chosen country while the rod winds up; the hook
-    // recalculates its target each frame, so it follows the flying camera.
-    var flyPromise = mapApi.focusRegion(id);
+  /* One requestAnimationFrame loop draws the line from the rod tip to the
+     live projected pin while the globe turns to face the chosen place. */
+  function animateLineTo(id, duration, done) {
+    var flyPromise = mapApi && mapApi.focusRegion ? mapApi.focusRegion(id, duration) : null;
     var startAt = performance.now();
-    var duration = 980;
     var hitPoint = null;
-    var startPoint = null;
-
     function frame(now) {
       if (!state.casting) return;
       var t = clamp((now - startAt) / duration, 0, 1);
       var eased = easeInOut(t);
       var s = rodPoint();
-      startPoint = s;
       var target = pinPoint(id);
-      if (!s || !target) return;
+      if (!s || !target) { if (t < 1) requestAnimationFrame(frame); return; }
       hitPoint = { x: target.x, y: target.y };
       var c = curve(s, target);
       setSvgViewBox();
@@ -735,13 +1037,51 @@
       els.hook.hidden = false;
       els.hook.setAttribute("transform", "translate(" + hp.x.toFixed(1) + " " + hp.y.toFixed(1) + ")");
       if (t < 1) requestAnimationFrame(frame);
-      else finishCast(id, hitPoint || target);
+      else done(hitPoint || target);
     }
     requestAnimationFrame(frame);
-    // If the map focus fails for any reason, still finish the cast so the
-    // visitor is never stranded in a half-animated state.
     if (flyPromise && flyPromise.catch) flyPromise.catch(function () {});
   }
+
+  function finishCast(id, impactPoint) {
+    if (!state.casting) return;
+    state.casting = false;
+    scene.classList.remove("is-casting");
+    if (els.hook) els.hook.hidden = true;
+    if (els.line) { els.line.style.opacity = "1"; els.line.style.strokeDasharray = "3 8"; els.line.style.strokeDashoffset = "0"; }
+    if (els.lineGlow) { els.lineGlow.style.strokeDasharray = ""; els.lineGlow.style.strokeDashoffset = ""; els.lineGlow.style.opacity = "0.34"; }
+    if (window.MoonlitSound) window.MoonlitSound.fx("hit");
+    rippleAt(impactPoint);
+    window.setTimeout(function () { showDeparture(id, reduce() ? 60 : 420); }, reduce() ? 0 : 200);
+  }
+
+  function cast(id) {
+    if (state.opening || state.touring) skipIntro();
+    if (state.casting || state.navigating || state.overtureOpen) return;
+    id = id || state.selected;
+    if (!id || !regions[id]) return;
+    if (state.selected !== id) select(id, { silent: true });
+    else scene.style.setProperty("--active-rgb", metaFor(id).rgb);
+    setThemeFor(id);
+    state.casting = true;
+    state.castingId = id;
+    scene.classList.add("is-casting");
+    lockControls();
+    hideTooltip();
+    var region = regions[id];
+    if (els.status) els.status.textContent = "Casting the line to " + region.label + ". Opening the " + region.label + " world.";
+    if (window.MoonlitSound) window.MoonlitSound.fx("cast");
+    var reduced = reduce();
+    if (reduced || state.mapError || !mapApi) {
+      state.casting = false;
+      if (els.status) els.status.textContent = "Opening the " + region.label + " world.";
+      if (reduced) window.setTimeout(function () { showDeparture(id, 80); }, 60);
+      else showDeparture(id, 340);
+      return;
+    }
+    animateLineTo(id, 1040, function (hitPoint) { finishCast(id, hitPoint); });
+  }
+
 
   /* ----------------------------------------------------------------------
      Project index
@@ -950,8 +1290,13 @@
      Boot
      ---------------------------------------------------------------------- */
   function init() {
+    try {
+      var icon = document.querySelector('link[rel="icon"]');
+      if (icon) icon.href = new URL("assets/images/favicon.svg", HOME_BASE).href;
+    } catch (e) {}
     lushColours();
     initOverture();
+    initPortal();
     initStars();
     initMap();
     bindDock();
@@ -965,6 +1310,12 @@
     var initial = wanted && regions[wanted] ? wanted : (order[0] || null);
     if (initial) select(initial, { silent: true });
 
+    var hashId = embeddedIdFromHash();
+    if (hashId) {
+      scene.classList.add("is-entered");
+      state.entered = true;
+      window.setTimeout(function () { openWorldPortal(hashId, { fromHistory: true, initial: true }); }, 80);
+    }
     window.addEventListener("pageshow", function () {
       if (!state.casting) scheduleLine();
     });
@@ -979,15 +1330,23 @@
         navigating: state.navigating,
         entered: state.entered,
         overtureOpen: state.overtureOpen,
+        opening: state.opening,
+        touring: state.touring,
+        tourStep: state.tourStep,
+        portalOpen: state.portalOpen,
+        portalId: state.portalId,
         mapReady: state.mapReady,
         mapError: state.mapError,
         filter: state.filter,
         paletteOpen: state.paletteOpen,
-        sound: window.MoonlitSound ? window.MoonlitSound.getState() : null
+        sound: window.MoonlitSound ? window.MoonlitSound.getState() : null,
+        music: window.MoonlitMusic ? window.MoonlitMusic.getState() : null,
+        globe: mapApi && mapApi.getState ? mapApi.getState() : null
       };
     },
     select: select,
     cast: cast,
+    skipIntro: skipIntro,
     order: order.slice()
   };
 

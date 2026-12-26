@@ -28,29 +28,41 @@
 <body class="home-page" data-page="home" data-sound="moon">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Opening overture: one click opens the sound and lets the scene begin. -->
-  <div class="overture" data-overture role="dialog" aria-modal="true" aria-labelledby="overture-title" hidden>
+  <!-- The cloud curtain: Enter starts the recorded score, parts the clouds and runs the cast montage. -->
+  <div class="overture cinema" data-overture role="dialog" aria-modal="true" aria-labelledby="overture-title" hidden>
     <div class="overture__sky" aria-hidden="true"></div>
-    <div class="overture__inner">
-      <div class="overture__crest" aria-hidden="true">
-        <svg viewBox="0 0 100 100" focusable="false">
-          <defs><radialGradient id="ov-gold" cx="30%" cy="24%" r="85%"><stop offset="0" stop-color="#fff2ce"/><stop offset=".55" stop-color="#efd095"/><stop offset="1" stop-color="#b37c3b"/></radialGradient></defs>
-          <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(241,209,152,.26)"/>
-          <path d="M66 15A37 37 0 1 0 86 67A30 30 0 0 1 66 15Z" fill="url(#ov-gold)"/>
-          <path d="M19 51l4.2 10.6L34 66l-10.8 4.4L19 81l-4.2-10.6L4 66l10.8-4.4Z" fill="#f1d198"/>
-        </svg>
-      </div>
+    <div class="cinema__moon-glow" aria-hidden="true"></div>
+    <div class="cinema__clouds" aria-hidden="true">
+      <svg class="cloud-bank cloud-bank--left" viewBox="0 0 900 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="cbLbase" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#d8e3ff"/><stop offset=".22" stop-color="#a3b5de"/><stop offset=".46" stop-color="#5b70a2"/><stop offset=".72" stop-color="#23345e"/><stop offset="1" stop-color="#0a142b"/></linearGradient>
+    <radialGradient id="cbLlit" cx="58%" cy="18%" r="75%"><stop offset="0" stop-color="#f2f5ff"/><stop offset=".42" stop-color="#b5c3e6"/><stop offset="1" stop-color="#384a77"/></radialGradient>
+    <filter id="cbLwarp" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".005 .011" numOctaves="4" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="108" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="3.4"/></filter>
+  </defs>
+  <g filter="url(#cbLwarp)" fill="url(#cbLbase)"><ellipse cx="290" cy="170" rx="360" ry="140"/><ellipse cx="450" cy="310" rx="330" ry="140"/><ellipse cx="300" cy="450" rx="390" ry="150"/><ellipse cx="500" cy="610" rx="360" ry="150"/><ellipse cx="300" cy="770" rx="410" ry="155"/><ellipse cx="480" cy="910" rx="400" ry="150"/><ellipse cx="150" cy="90" rx="230" ry="120"/><ellipse cx="690" cy="180" rx="260" ry="130"/><ellipse cx="740" cy="470" rx="270" ry="140"/><ellipse cx="120" cy="650" rx="270" ry="140"/><ellipse cx="700" cy="815" rx="270" ry="150"/></g>
+  <g filter="url(#cbLwarp)" fill="url(#cbLlit)" opacity=".58"><ellipse cx="350" cy="230" rx="220" ry="70"/><ellipse cx="430" cy="390" rx="220" ry="70"/><ellipse cx="380" cy="570" rx="230" ry="70"/><ellipse cx="460" cy="730" rx="240" ry="78"/><ellipse cx="380" cy="890" rx="240" ry="70"/><ellipse cx="220" cy="150" rx="170" ry="55"/><ellipse cx="650" cy="300" rx="160" ry="50"/><ellipse cx="615" cy="660" rx="190" ry="56"/></g>
+</svg>
+      <svg class="cloud-bank cloud-bank--right" viewBox="0 0 900 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="cbRbase" x1="1" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#d8e3ff"/><stop offset=".22" stop-color="#a3b5de"/><stop offset=".46" stop-color="#5b70a2"/><stop offset=".72" stop-color="#23345e"/><stop offset="1" stop-color="#0a142b"/></linearGradient>
+    <radialGradient id="cbRlit" cx="42%" cy="18%" r="75%"><stop offset="0" stop-color="#f2f5ff"/><stop offset=".42" stop-color="#b5c3e6"/><stop offset="1" stop-color="#384a77"/></radialGradient>
+    <filter id="cbRwarp" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".005 .011" numOctaves="4" seed="37" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="108" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="3.4"/></filter>
+  </defs>
+  <g filter="url(#cbRwarp)" fill="url(#cbRbase)"><ellipse cx="290" cy="170" rx="360" ry="140"/><ellipse cx="450" cy="310" rx="330" ry="140"/><ellipse cx="300" cy="450" rx="390" ry="150"/><ellipse cx="500" cy="610" rx="360" ry="150"/><ellipse cx="300" cy="770" rx="410" ry="155"/><ellipse cx="480" cy="910" rx="400" ry="150"/><ellipse cx="150" cy="90" rx="230" ry="120"/><ellipse cx="690" cy="180" rx="260" ry="130"/><ellipse cx="740" cy="470" rx="270" ry="140"/><ellipse cx="120" cy="650" rx="270" ry="140"/><ellipse cx="700" cy="815" rx="270" ry="150"/></g>
+  <g filter="url(#cbRwarp)" fill="url(#cbRlit)" opacity=".58"><ellipse cx="350" cy="230" rx="220" ry="70"/><ellipse cx="430" cy="390" rx="220" ry="70"/><ellipse cx="380" cy="570" rx="230" ry="70"/><ellipse cx="460" cy="730" rx="240" ry="78"/><ellipse cx="380" cy="890" rx="240" ry="70"/><ellipse cx="220" cy="150" rx="170" ry="55"/><ellipse cx="650" cy="300" rx="160" ry="50"/><ellipse cx="615" cy="660" rx="190" ry="56"/></g>
+</svg>
+    </div>
+    <div class="overture__inner cinema__inner">
       <p class="overture__studio">Jose Bapfinda Fleury <span>presents</span></p>
       <h2 class="overture__title" id="overture-title">The Moonlit Route</h2>
       <p class="overture__tagline">A field guide to five worlds, one line,<br>and the things built in between.</p>
       <div class="overture__choices">
-        <button class="btn-gold overture__enter" type="button" data-enter="sound">
-          <span>Enter with sound</span>
+        <button class="btn-gold overture__enter" type="button" data-enter="start">
+          <span>Enter the night</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
         </button>
-        <button class="overture__quiet" type="button" data-enter="silent">Enter quietly</button>
       </div>
-      <p class="overture__foot"><span class="overture__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Original score, generated live · headphones welcome</p>
+      <p class="overture__foot"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Recorded score always on · headphones welcome</p>
     </div>
     <p class="overture__credit">An interactive story · 2026</p>
   </div>
@@ -70,7 +82,7 @@
           <div class="world-menu__panel">
             <p class="world-menu__eyebrow">Five shores on the line</p>
             <ul class="world-menu__list">
-              <li><a class="wm-link" href="./worlds/burundi.html" style="--wm:#f08f69"><span class="wm-num">01</span><span class="wm-info"><strong>Burundi</strong><small>Bujumbura · Gitega</small></span><span class="wm-dot" aria-hidden="true"></span></a></li>
+              <li><a class="wm-link" href="./worlds/burundi.html" style="--wm:#f08f69"><span class="wm-num">01</span><span class="wm-info"><strong>Burundi</strong><small>Nyanza-Lac · Bujumbura</small></span><span class="wm-dot" aria-hidden="true"></span></a></li>
               <li><a class="wm-link" href="./worlds/india.html" style="--wm:#ffad4d"><span class="wm-num">02</span><span class="wm-info"><strong>India</strong><small>New Delhi · Jaipur</small></span><span class="wm-dot" aria-hidden="true"></span></a></li>
               <li><a class="wm-link" href="./worlds/dubai.html" style="--wm:#f2d086"><span class="wm-num">03</span><span class="wm-info"><strong>Dubai</strong><small>Dubai · Al Fahidi</small></span><span class="wm-dot" aria-hidden="true"></span></a></li>
               <li><a class="wm-link" href="./worlds/london.html" style="--wm:#6bc9a7"><span class="wm-num">04</span><span class="wm-info"><strong>London</strong><small>London · Greenwich</small></span><span class="wm-dot" aria-hidden="true"></span></a></li>
@@ -85,10 +97,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.4 15.4 4.3 4.3"/></svg>
         </button>
         <div class="moon-controls">
-          <button class="sound-toggle" type="button" data-sound-toggle aria-pressed="false" aria-label="Turn ambient sound on">
+          <span class="score-chip" data-score-indicator title="Recorded score · always on">
             <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <span class="sound-toggle__label" data-sound-label>Sound off</span>
-          </button>
+            <span class="score-chip__label" data-score-label>Score on</span>
+          </span>
           <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" aria-label="Reduce motion">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 12h4l2.4-6 4.2 12L16 12h5"/></svg>
             <span class="motion-toggle__label" data-motion-label>Motion on</span>
@@ -107,7 +119,7 @@
 
       <div class="odyssey__copy">
         <p class="eyebrow odyssey__eyebrow"><span class="twinkle" aria-hidden="true"></span> An interactive story · Five shores</p>
-        <h1 class="odyssey__title" id="odyssey-title">A line cast<br><em>across the world.</em></h1>
+        <h1 class="odyssey__title" id="odyssey-title">A line cast<br> <em>across the world.</em></h1>
         <p class="odyssey__lede">One fisherman on the moon. Five worlds on the line. Pick a shore — the rod does the rest.</p>
         <div class="odyssey__route" aria-hidden="true">
           <span>Burundi</span><i></i><span>India</span><i></i><span>Dubai</span><i></i><span>London</span><i></i><span>Ethiopia</span>
@@ -119,19 +131,27 @@
           <div class="earth__halo" aria-hidden="true"></div>
           <div class="earth__orbit earth__orbit--a" aria-hidden="true"><i></i></div>
           <div class="earth__orbit earth__orbit--b" aria-hidden="true"><i></i></div>
-          <div class="earth__stage" data-map-stage data-map-ready="false" tabindex="0" role="application" aria-roledescription="interactive world map" aria-label="A circular night map of Earth. Five clickable story countries glow: Burundi, India, the United Arab Emirates, the United Kingdom and Ethiopia. Drag to pan, scroll or pinch to zoom, use arrow keys, and click a glowing country to cast the fishing line and enter its world." aria-busy="true">
+          <div class="earth__stage" data-map-stage data-map-ready="false" tabindex="0" role="application" aria-roledescription="interactive 3D globe" aria-label="A rotating three-dimensional globe of Earth. Five clickable story countries glow: Burundi, India, the United Arab Emirates, the United Kingdom and Ethiopia. Drag to spin the globe, scroll or pinch to zoom, use arrow keys, and choose a glowing country to cast the fishing line and enter its world." aria-busy="true">
             <canvas class="earth__canvas" data-map-canvas aria-hidden="true"></canvas>
+            <canvas class="earth__overlay" data-map-overlay aria-hidden="true"></canvas>
+            <div class="earth__pins" data-pin-layer>
+            <button class="globe-pin" type="button" data-globe-pin="burundi" style="--pin:#f08f69" aria-label="Burundi — Nyanza-Lac and Bujumbura"><span class="globe-pin__dot" aria-hidden="true"><span>01</span></span><span class="globe-pin__label"><strong>Burundi</strong><small>Nyanza-Lac · Bujumbura</small></span></button>
+            <button class="globe-pin" type="button" data-globe-pin="india" style="--pin:#ffad4d" aria-label="India — New Delhi and Jaipur"><span class="globe-pin__dot" aria-hidden="true"><span>02</span></span><span class="globe-pin__label"><strong>India</strong><small>New Delhi · Jaipur</small></span></button>
+            <button class="globe-pin" type="button" data-globe-pin="dubai" style="--pin:#f2d086" aria-label="Dubai — Dubai and Al Fahidi"><span class="globe-pin__dot" aria-hidden="true"><span>03</span></span><span class="globe-pin__label"><strong>Dubai</strong><small>Dubai · Al Fahidi</small></span></button>
+            <button class="globe-pin" type="button" data-globe-pin="london" style="--pin:#6bc9a7" aria-label="London — London and Greenwich"><span class="globe-pin__dot" aria-hidden="true"><span>04</span></span><span class="globe-pin__label"><strong>London</strong><small>London · Greenwich</small></span></button>
+            <button class="globe-pin" type="button" data-globe-pin="ethiopia" style="--pin:#ff8a63" aria-label="Ethiopia — Addis Ababa and Lalibela"><span class="globe-pin__dot" aria-hidden="true"><span>05</span></span><span class="globe-pin__label"><strong>Ethiopia</strong><small>Addis Ababa · Lalibela</small></span></button>
+            </div>
           </div>
           <div class="earth__rim" aria-hidden="true"></div>
           <div class="earth__sheen" aria-hidden="true"></div>
-          <div class="earth__tools" role="group" aria-label="Map zoom controls">
-            <button type="button" data-map-zoom="in" aria-label="Zoom the earth in" title="Zoom in">+</button>
-            <button type="button" data-map-zoom="out" aria-label="Zoom the earth out" title="Zoom out">−</button>
-            <button type="button" data-map-reset aria-label="Recentre the earth" title="Recentre">
+          <div class="earth__tools" role="group" aria-label="Globe zoom controls">
+            <button type="button" data-map-zoom="in" aria-label="Zoom the globe in" title="Zoom in">+</button>
+            <button type="button" data-map-zoom="out" aria-label="Zoom the globe out" title="Zoom out">−</button>
+            <button type="button" data-map-reset aria-label="Recentre the globe" title="Recentre">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.2 5.5M4 5v6h6"/></svg>
             </button>
           </div>
-          <p class="earth__caption"><span class="pulse-dot" aria-hidden="true"></span> Earth, from the moon <span class="dot-sep">·</span> drag to wander, scroll to zoom</p>
+          <p class="earth__caption"><span class="pulse-dot" aria-hidden="true"></span> A living globe <span class="dot-sep">·</span> drag to turn <span class="dot-sep">·</span> scroll to zoom</p>
           <div class="map-tooltip" data-map-tooltip role="status" hidden></div>
           <div class="earth__fallback" data-map-error role="alert" hidden>
             <strong>The earth is resting.</strong>
@@ -298,10 +318,10 @@
         <div class="odyssey__current" data-current aria-live="polite" aria-atomic="true">
           <p class="current__eyebrow"><span class="line-dot" aria-hidden="true"></span> The line points to</p>
           <p class="current__name"><span class="current__num" data-sel-num>01</span><span data-sel-name>Burundi</span></p>
-          <p class="current__places" data-sel-places>Bujumbura · Gitega</p>
+          <p class="current__places" data-sel-places>Nyanza-Lac · Bujumbura</p>
         </div>
         <div class="shore-list" role="group" aria-label="Choose a shore to cast toward">
-          <button class="shore" type="button" data-shore="burundi" aria-pressed="true" style="--shore:#f08f69"><span class="shore__num">01</span><span class="shore__name">Burundi</span><span class="shore__meta">Bujumbura · Gitega</span></button>
+          <button class="shore" type="button" data-shore="burundi" aria-pressed="true" style="--shore:#f08f69"><span class="shore__num">01</span><span class="shore__name">Burundi</span><span class="shore__meta">Nyanza-Lac · Bujumbura</span></button>
           <button class="shore" type="button" data-shore="india" aria-pressed="false" style="--shore:#ffad4d"><span class="shore__num">02</span><span class="shore__name">India</span><span class="shore__meta">New Delhi · Jaipur</span></button>
           <button class="shore" type="button" data-shore="dubai" aria-pressed="false" style="--shore:#f2d086"><span class="shore__num">03</span><span class="shore__name">Dubai</span><span class="shore__meta">Dubai · Al Fahidi</span></button>
           <button class="shore" type="button" data-shore="london" aria-pressed="false" style="--shore:#6bc9a7"><span class="shore__num">04</span><span class="shore__name">London</span><span class="shore__meta">London · Greenwich</span></button>
@@ -322,10 +342,11 @@
       <div class="odyssey__fineprint" aria-hidden="true">
         <span><kbd>1</kbd>–<kbd>5</kbd> choose a shore</span>
         <span><kbd>C</kbd> cast the line</span>
-        <span>Drag the earth to wander</span>
+        <span>Drag the globe to turn it</span>
       </div>
 
       <p class="odyssey__status sr-only" data-map-status aria-live="polite"></p>
+      <button class="intro-skip" type="button" data-skip-intro hidden>Skip intro <span aria-hidden="true">→</span></button>
       <a class="odyssey__scrollcue" href="#shores" aria-label="Scroll to the five worlds"><span>Scroll to wander</span><i aria-hidden="true"></i></a>
     </section>
 
@@ -346,7 +367,7 @@
 
         <div class="shore-grid">
           <article class="shore-card shore-card--burundi" data-reveal style="--wc:#f08f69;--wc-deep:#1c3a2e;--wc-deep-2:#54251a">
-            <a class="shore-card__link" href="./worlds/burundi.html" aria-label="Enter the Burundi world — Bujumbura and Gitega">
+            <a class="shore-card__link" href="./worlds/burundi.html" aria-label="Enter the Burundi world — Nyanza-Lac and Bujumbura">
               <div class="shore-card__art" aria-hidden="true">
                 <span class="shore-card__script shore-card__script--latin">Amahoro</span>
                 <svg viewBox="0 0 260 150" focusable="false">
@@ -364,7 +385,7 @@
                 <div class="shore-card__top"><span class="shore-card__num">01</span><span class="shore-card__kicker">Origin · Lake Tanganyika</span><span class="shore-card__arrow" aria-hidden="true">↗</span></div>
                 <h3 class="shore-card__name">Burundi</h3>
                 <p class="shore-card__title">Where every hill has a name.</p>
-                <p class="shore-card__meta">Bujumbura · Gitega</p>
+                <p class="shore-card__meta">Nyanza-Lac · Bujumbura</p>
                 <ul class="shore-card__tags"><li>Ingoma drums</li><li>Igiseke</li><li>Coffee &amp; hills</li></ul>
                 <span class="shore-card__cta">Enter world <span aria-hidden="true">→</span></span>
               </div>
@@ -548,17 +569,17 @@
             <p class="eyebrow">How this world was made</p>
             <h2 class="section-h2" id="method-title">Offline by design. <em>Light on its feet.</em></h2>
           </div>
-          <p class="section-note section-note--light">No map tiles, no API keys, no third-party scripts, no runtime geometry fetch. The earth is drawn on one Canvas 2D surface from baked Natural Earth data; the moon, fisher and worlds are hand-built SVG and CSS; the score is generated in your browser. Everything you see ships local.</p>
+          <p class="section-note section-note--light">No map tiles, no API keys, no third-party scripts, no runtime geometry fetch. The earth is a real 3D sphere built from baked Natural Earth geometry and an embedded NASA Blue Marble texture; the worlds carry real photography and real, openly licensed traditional recordings; the moon, fisher and world motion are original local art. Everything ships local.</p>
         </div>
         <ul class="method-stats" data-reveal>
           <li><strong>05</strong><span>story worlds</span></li>
-          <li><strong>01</strong><span>canvas for the earth</span></li>
+          <li><strong>01</strong><span>live 3D globe</span></li>
           <li><strong>00</strong><span>map requests at runtime</span></li>
-          <li><strong>~5</strong><span>generative soundscapes</span></li>
+          <li><strong>6</strong><span>real recordings, one per shore</span></li>
           <li><strong>100%</strong><span>local fonts, data &amp; art</span></li>
         </ul>
         <div class="method-foot" data-reveal>
-          <p><strong>Made for every device.</strong> Render-on-demand canvas, capped pixel ratio, a single cheap starfield loop, no continuous map redraw, audio that sleeps when muted or hidden, and full <code>prefers-reduced-motion</code> support. Every interactive control is a real button or link with a keyboard path.</p>
+          <p><strong>Made for every device.</strong> A WebGL globe that turns gently when idle and pauses offscreen or in a hidden tab, a starfield that does the same, capped pixel ratio, reduced-motion support and real keyboard paths for every interactive control. The score is a set of light 128 kbps loops with fades and no mute switch.</p>
           <p class="method-credit">Cartography: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a> (public domain). Fonts: Cormorant Garamond, Newsreader, Source Sans 3, IBM Plex Mono, Noto script faces (SIL Open Font License). Trackers: none.</p>
         </div>
       </div>
@@ -590,7 +611,7 @@
       </nav>
       <div class="footer-col">
         <p class="footer-head">A note on sound</p>
-        <p>Every world has an original score synthesised live in your browser. No recordings, no downloads, no autoplay — turn it on whenever you like.</p>
+        <p>Every world carries a real, openly licensed recording chosen for that place. The score starts with your first tap and keeps playing as you move between worlds — no mute switch, no generated filler.</p>
         <p style="margin-top:10px"><a href="https://github.com/2GHYT" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></p>
       </div>
     </div>
@@ -609,6 +630,10 @@
     </div>
   </div>
 
+  <div class="world-portal" data-world-portal hidden role="dialog" aria-modal="true" aria-label="World view">
+    <iframe class="world-portal__frame" data-world-frame title="World view" tabindex="-1"></iframe>
+  </div>
+
   <dialog class="quickjump" data-palette aria-label="Quick jump across the atlas">
     <div class="quickjump__panel">
       <div class="quickjump__head">
@@ -625,8 +650,11 @@
 
   <script defer src="./js/atlas-data.js"></script>
   <script defer src="./assets/data/world-data.js"></script>
+  <script defer src="./js/earth-textures.js"></script>
   <script defer src="./js/map.js"></script>
+  <script defer src="./assets/data/tracks.js"></script>
   <script defer src="./js/soundscape.js"></script>
+  <script defer src="./js/music.js"></script>
   <script defer src="./js/story-ui.js"></script>
   <script defer src="./js/odyssey.js"></script>
 </body>

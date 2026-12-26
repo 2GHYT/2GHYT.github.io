@@ -146,14 +146,109 @@ check("self-hosted font faces and files", () => {
   if (missing.length) throw Error("missing: " + missing.join(", "));
   return urls.length + " local font files";
 });
-check("homepage has the overture, scene, map, five shores, cast + index hooks", () => {
+check("homepage: cloud cinema, 3D globe, single entry, five shores, portal + index hooks", () => {
   const s = read("index.html");
-  const hooks = ["data-overture", 'data-enter="sound"', 'data-enter="silent"', "data-odyssey", "data-map-stage", "data-map-canvas", "data-cast", "data-direct", "data-departure", "data-index-ledger", "data-index-filters", "data-palette", "data-open-palette", "data-sound-toggle", "data-motion-toggle", "data-map-tooltip", "data-map-error"];
+  const hooks = ["data-overture", 'data-enter="start"', "cloud-bank--left", "cloud-bank--right", "data-odyssey", "data-map-stage", "data-map-canvas", "data-map-overlay", "data-globe-pin", "data-world-portal", "data-world-frame", "data-skip-intro", "data-cast", "data-direct", "data-departure", "data-index-ledger", "data-index-filters", "data-palette", "data-open-palette", "data-motion-toggle", "data-map-tooltip", "data-map-error"];
   const missing = hooks.filter((h) => !s.includes(h));
   if (missing.length) throw Error("missing: " + missing.join(", "));
   for (const id of WORLD_IDS) if (!s.includes('data-shore="' + id + '"')) throw Error("shore missing: " + id);
   if (!/A line cast/.test(s)) throw Error("hero title missing");
-  return hooks.length + " hooks + 5 shores";
+  if ((s.match(/data-globe-pin=/g) || []).length !== 5) throw Error("expected 5 globe pin buttons");
+  return hooks.length + " hooks + 5 shores + 5 pins";
+});
+
+check("one forced score: no sound toggle, no quiet/with-sound choice, no 'Hear this world'", () => {
+  const bad = [];
+  for (const f of ["index.html", ...WORLD_IDS.map((id) => "worlds/" + id + ".html")]) {
+    const s = read(f);
+    if (/data-sound-toggle|data-enter="silent"|Enter quietly|Enter with sound|Sound off|Hear this world|data-sound-label/.test(s)) bad.push(f);
+  }
+  if (bad.length) throw Error("optional-sound UI left in: " + bad.join(", "));
+  return "no mute, no quiet entry — one recorded score";
+});
+
+check("six real music tracks: metadata, licences, sources and MP3s exist", () => {
+  const ctx = { window: {} };
+  vm.runInNewContext(read("assets/data/tracks.js"), ctx, { timeout: 3000 });
+  const tracks = ctx.window.MOONLIT_TRACKS;
+  const ids = ["moon", "burundi", "india", "dubai", "london", "ethiopia"];
+  for (const id of ids) {
+    const t = tracks[id];
+    if (!t) throw Error("missing track " + id);
+    if (!t.source.startsWith("https://")) throw Error(id + " source not https");
+    if (!t.licence || !t.licenseUrl.startsWith("https://")) throw Error(id + " licence missing");
+    if (!t.artist || !t.title || !t.creditShort) throw Error(id + " credit incomplete");
+    const file = "assets/audio/" + t.file;
+    if (!fs.existsSync(path.join(ROOT, file))) throw Error(id + " mp3 missing: " + file);
+    if (fs.statSync(path.join(ROOT, file)).size < 500000) throw Error(id + " mp3 suspiciously small");
+  }
+  for (const f of ["index.html", ...WORLD_IDS.map((id) => "worlds/" + id + ".html")]) {
+    const h = read(f);
+    if (!h.includes("assets/data/tracks.js") || !h.includes("js/music.js")) throw Error(f + " does not load tracks/music");
+    if (!h.includes("data-score-indicator")) throw Error(f + " missing score indicator");
+  }
+  return "6/6 tracks with title, artist, licence, source, MP3";
+});
+
+check("real media: every world has a real hero photo, 2 place photos, 4 gallery photos and a video", () => {
+  const counts = {};
+  for (const id of WORLD_IDS) {
+    const h = read("worlds/" + id + ".html");
+    if (!h.includes("world-hero--real") || !h.includes('class="wh-photo')) throw Error(id + " lacks real hero");
+    const photos = (h.match(/class="gallery-item gallery-item--[a-e][^"]*"/g) || []).length;
+    if (photos < 4) throw Error(id + " has only " + photos + " gallery photographs");
+    const places = (h.match(/place-art place-art--photo/g) || []).length;
+    if (places !== 2) throw Error(id + " place photos: " + places);
+    if (!/<video\b[^>]*class="wh-video|class="wh-video[^"]*"/.test(h)) throw Error(id + " has no real video");
+    if (!h.includes("world-credit") || !h.includes("data-track-full")) throw Error(id + " missing media credits");
+    if (!h.includes("world-gallery") || !h.includes("In the frame")) throw Error(id + " gallery missing");
+    if (!/(CC0|CC BY|CC BY-SA|Public domain)/.test(h)) throw Error(id + " lacks image licence");
+    const media = [...h.matchAll(/(?:src|poster)="\.\.\/(assets\/(?:images|video)\/[^"]+)"/g)].map((m) => m[1]);
+    for (const rel of media) if (!fs.existsSync(path.join(ROOT, rel))) throw Error(id + " missing media file " + rel);
+    counts[id] = { gallery: photos, places, hero: true, video: true };
+  }
+  const videoFiles = fs.readdirSync(path.join(ROOT, "assets/video")).filter((f) => /\.mp4$/.test(f));
+  if (videoFiles.length < 5) throw Error("expected 5+ encoded video loops, found " + videoFiles.length);
+  return "5 hero photos · 10 place photos · " + Object.values(counts).reduce((n, c) => n + c.gallery, 0) + " gallery photos · " + videoFiles.length + " MP4 loops";
+});
+
+check("Nyanza-Lac is home; Gitega is gone from the site code and copy", () => {
+  const must = ["index.html", "about-burundi.html", "js/atlas-data.js", "worlds/burundi.html", ...WORLD_IDS.map((id) => "worlds/" + id + ".html")];
+  for (const f of must) if (/gitega/i.test(read(f))) throw Error("Gitega still in " + f);
+  if (!read("about-burundi.html").includes("Home:</strong> Nyanza-Lac")) throw Error("about missing Nyanza-Lac home");
+  if (!read("worlds/burundi.html").includes('data-place="nyanza-lac"')) throw Error("Burundi default place not Nyanza-Lac");
+  const tabs = [...read("worlds/burundi.html").matchAll(/data-place-tab="([^"]+)"/g)].map((m) => m[1]);
+  if (tabs.join(",") !== "nyanza-lac,bujumbura") throw Error("Burundi tabs: " + tabs.join(","));
+  for (const f of ["index.html", ...WORLD_IDS.map((id) => "worlds/" + id + ".html")]) {
+    if (!read(f).includes("Nyanza-Lac · Bujumbura")) throw Error(f + " missing Nyanza-Lac · Bujumbura label");
+  }
+  return "Nyanza-Lac primary · Bujumbura secondary · Gitega removed";
+});
+
+check("3D globe: embedded texture, orthographic WebGL engine, pins and portal wired", () => {
+  const tex = read("js/earth-textures.js");
+  if (!tex.includes("data:image") || !tex.includes("EARTH_TEXTURES")) throw Error("embedded texture missing");
+  const map = read("js/map.js");
+  for (const k of ["orthographic", "WebGL", "getStoryScreenPoint", "focusRegion", "setAutoRotate", "canvas2d"]) if (!map.includes(k)) throw Error("map.js missing " + k);
+  if (/\bfetch\s*\(|XMLHttpRequest|new WebSocket/.test(map)) throw Error("globe engine has a network call");
+  const od = read("js/odyssey.js");
+  for (const k of ["openWorldPortal", "switchPortalWorld", "onPortalMessage", "popstate", "MoonlitMusic.setTheme", "animateLineTo"]) if (!od.includes(k)) throw Error("odyssey missing " + k);
+  const wj = read("js/world.js");
+  if (!wj.includes("initEmbedBridge") || !wj.includes("moonlit:link")) throw Error("world iframe bridge missing");
+  if (!read("js/music.js").includes("Embedded world")) throw Error("embedded music proxy missing");
+  const idx = read("index.html");
+  if (idx.indexOf("/js/earth-textures.js") > idx.indexOf("/js/map.js")) throw Error("earth-textures must load before map.js");
+  return "NASA texture embedded · WebGL orthographic · portal + embedded bridge";
+});
+
+check("cinematic opening and always-on score copy: cloud, rod, tour, no autoplay claims", () => {
+  const idx = read("index.html");
+  for (const k of ["The Moonlit Route", "Enter the night", "data-skip-intro", "Recorded score always on", "cloud-bank", "data-world-portal"]) if (!idx.includes(k)) throw Error("index missing " + k);
+  const od = read("js/odyssey.js");
+  for (const k of ["beginFromClouds", "openingCast", "startTour", "finishTour", "is-parting"]) if (!od.includes(k)) throw Error("odyssey missing " + k);
+  const css = read("css/home.css");
+  for (const k of ["cloud-bank", "rodTake", "rodRelease", "globe-pin", "world-portal"]) if (!css.includes(k)) throw Error("home.css missing " + k);
+  return "cloud → moon → rod → cast → country tour; one Enter; skip intro";
 });
 check("verbatim bio appears on home, origin and all worlds", () => {
   const phrase = "Living from Burundi to India, Dubai, and London taught me how to adapt to anything. That journey shapes how I see the world and everything I build.";
@@ -166,7 +261,7 @@ check("five world pages share header, pager, sound, places and sources", () => {
   for (const id of WORLD_IDS) {
     const p = "worlds/" + id + ".html";
     const s = read(p);
-    const must = ["data-moon-header", 'href="../index.html#worlds"', "The Moon", "world-pager", "World Map", "world-rail", "data-sound-toggle", "data-motion-toggle", "data-sound=\"" + id + "\"", "data-place-tab", "data-place-panel", "world-sources", "world-about", 'src="../js/world.js"'];
+    const must = ["data-moon-header", 'href="../index.html#worlds"', "The Moon", "world-pager", "World Map", "world-rail", "data-score-indicator", "data-motion-toggle", "data-sound=\"" + id + "\"", "data-place-tab", "data-place-panel", "world-sources", "world-about", 'src="../js/world.js"', 'src="../js/music.js"'];
     const missing = must.filter((x) => !s.includes(x.replace(/\\"/g, '"')));
     if (missing.length) throw Error(id + " missing: " + missing.join(", "));
     const tabs = (s.match(/data-place-tab=/g) || []).length;
