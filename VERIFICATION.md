@@ -123,4 +123,23 @@ Static detail: 12 required pages; 5 story countries / 121 land shapes / 171 pass
 
 ## Deployment
 
-_Pending push — this section is filled after the commit, GitHub Pages poll and live smoke test._
+## Deployment & live smoke (2026-12-26)
+
+- **Commit:** `6b3563e` — *Round 2: cloud-to-cast opening, real 3D globe, real media and always-on scores* (parent `bf193ea`), pushed to `origin/main` (<https://github.com/2GHYT/2GHYT.github.io>). GitHub API confirmed `main` at `6b3563e`; a cache-busted poll of <https://2ghyt.github.io/> showed the new page after **≈36 s** (7 polls × 5 s).
+- **Environment:** Playwright 1.66.1 + Edge 159 headless against the real `https://2ghyt.github.io/` over HTTPS (no local server, no route interception).
+- **Live desktop journey (1440×900, fresh context):**
+  1. Default `/` opens on the cloud curtain: one `[data-enter]` labelled *Enter the night*, 2 cloud banks; click → `MoonlitMusic` `playing: true`, theme `moon`, duration 300.7 s; Skip appears; click Skip.
+  2. Home: globe renderer `webgl`, `data-map-ready="true"`, 5 pins, selected Burundi, music now theme `burundi` and still playing, no overflow.
+  3. Shore India → Cast: **portal opens**, parent URL becomes `https://2ghyt.github.io/worlds/india.html`, title updates, `portalOpen:true`, music `playing:true` / theme `india` and `currentTime` 3.43 s — the same track started before opening the portal, not a restart. Frame h1 "Every street is a doorway.", hero image `complete`, Jaipur tab switches hero to `india-jaipur-hero.webp`.
+  4. India gallery: 4/4 images loaded; Hawa Mahal video `!paused`, `readyState 4`, 720×1280, served from `/assets/video/india-hawa.mp4`.
+  5. Pager → Dubai: URL `/worlds/dubai.html`, h1 "Where the desert keeps time.", music `playing:true` theme `dubai`; Dubai hero video `!paused`, `readyState 4`.
+  6. History back ×2 → URL `https://2ghyt.github.io/`, portal hidden, selected India, music still `playing:true` theme `india`, Cast re-enabled.
+  7. 0 page errors, 0 console errors, 0 HTTP ≥400. Only `net::ERR_ABORTED` entries for the previous video/iframe document when switching worlds (expected from navigation).
+- **Live mobile journey (390×844 touch, fresh context):** `/?intro=0` → WebGL globe, 5 shores, 5 visible pins, no horizontal overflow. Nudge tap → music playing. Tap already-selected **Burundi** shore (same-shore tap = Cast) → portal to `/worlds/burundi.html`, h1 "Where every hill has a name.", theme `burundi` playing, default place `nyanza-lac`, hero photo loaded, gallery 4/4 loaded, overflow 0. History back → `/?intro=0`, portal closed, music still playing, Cast enabled. 0 errors / 0 bad responses. No video request is made at this width, by design.
+- **Live crawl:** all **12/12** pages returned HTTP 200 with exactly one `h1` and zero console errors or bad responses (`index.html?intro=0`, five worlds, about/CV, five project chapters).
+- Local live-smoke artifacts (ignored): `.local/live-01-overture.png`, `live-02-globe.png`, `live-03-world-dubai.png`, `live-04-mobile-home.png`, `live-05-mobile-burundi.png`.
+
+### Live limits at this timestamp
+
+- The live smoke was a single desktop + single mobile Chromium context on this Windows machine; it is not a load test or cross-browser matrix. The last full suite ran locally before push against the same commit; the live smoke re-checked deployment-specific concerns (paths, range media, real fonts, actual Pages routing) and all passed.
+- GitHub Pages can lag a few seconds after a later docs-only commit; this deployment section is itself docs-only after the verified app commit.
