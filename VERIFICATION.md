@@ -4,6 +4,14 @@
 
 > **Verdict: PASS** on every executed automated check. **44 Playwright tests** across desktop + mobile (desktop: 21 passed + 1 mobile-only skip; mobile: 22 passed; total **43 passed, 1 skipped, 0 failed**), plus **18/18 static contract checks**. This replaces the earlier build's unrun verification.
 
+## Deployment — live on GitHub Pages
+
+- **Pushed:** commit `33175d0` (“Rebuild portfolio as The Moonlit Route: five immersive worlds”) to `main` on <https://github.com/2GHYT/2GHYT.github.io> with history from the initial commit preserved (no force push). `git ls-remote origin main` returned the new SHA.
+- **Pages rebuild:** the new title and `data-odyssey` marker appeared at <https://2ghyt.github.io/> within **31 s** of the push.
+- **Live smoke test (Playwright, Edge headless, 1440×900):** title *The Moonlit Route — Jose Bapfinda Fleury*; overture Enter quietly → map ready; select India → *Cast to India* → URL `https://2ghyt.github.io/worlds/india.html`; h1 “Every street is a doorway.”; Jaipur tab sets `data-place=jaipur` + `data-scene-place=jaipur`; Ethiopia h1 “Thirteen months of light.”; About h1 “Begin where the route begins.” and exact bio present. **0 console errors, 0 page errors, 0 HTTP ≥400, 0 failed requests.**
+- **Live HTTP 200 checks:** all 12 HTML pages, `world-data.js`, `map.js`, `soundscape.js`, `fonts.css`, preview image, test README, README, VERIFICATION.md and `.nojekyll` returned **200**.
+- The raw Playwright JSON from the reporting run: **expected 43, skipped 1, unexpected 0, flaky 0**, start `2026-12-26T19:23:58Z`, duration `240.0 s`.
+
 ## Environment & commands
 
 - Windows 11, Node **v26.13.0**, Playwright **1.66.1**, Chromium via installed **Microsoft Edge 159** (headless for automation), local server `_pipeline/serve.mjs` at `http://127.0.0.1:4173`, and `file://` URLs for the offline suite.
@@ -134,7 +142,7 @@ No remote images, fonts, scripts, audio or map data. Self-hosted fonts replaced 
 - **No project is pinned to Ethiopia.** That is explicit on the page and in the index. No photographs, real GLB, CV PDF or email exist; placeholders stay visible.
 - **Performance numbers are lab numbers** on a desktop CPU; mobile is emulation. The budget is designed to be light (no framework, no WebGL, no idle canvas redraw, local assets), not a guarantee for every low-end handset.
 - The cast animation is a 1.0–1.6 s choreography; reduced-motion skips it and navigates quickly. If a browser blocks audio, sound controls still reflect intent and the page remains fully usable.
-- **GitHub Pages deployment** is verified after push; see the final note in the live README / this section may be updated with the exact deployment timestamp. (Set at build-close.)
+- **GitHub Pages deployment** is verified above; the site is live at <https://2ghyt.github.io/>. A later documentation-only commit may follow this report; it does not change the tested page code.
 
 ## Files that make this evidence
 
