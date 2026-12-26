@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Software Study — Python OOP CLI Tools &amp; Godot 2D | Jose Bapfinda Fleury</title>
+  <meta name="description" content="Software study: object-oriented Python command-line tools and a compact Godot 2D platformer, presented as two deliberate software tracks.">
+  <meta name="author" content="Jose Bapfinda Fleury">
+  <meta name="theme-color" content="#f2eee5">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Software Study — Python OOP CLI Tools &amp; Godot 2D | Interactive Engineering Atlas">
+  <meta property="og:description" content="Two software tracks: clean command-line tools and a small 2D platformer. Built to be read, run and revised.">
+  <meta property="og:locale" content="en_GB">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/regions.css">
+  <link rel="stylesheet" href="../css/map.css">
+</head>
+<body class="page page--chapter" data-page="software" data-region="atlas" data-root="..">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="Jose Bapfinda Fleury — Atlas home">
+        <span class="brand__mark" aria-hidden="true"></span>
+        Jose Bapfinda Fleury
+      </a>
+      <nav class="site-nav site-nav--chapter" aria-label="Primary">
+        <a class="nav-link nav-back" href="../index.html#worlds">← Back to Map</a>
+        <span class="mini-route" aria-label="Worlds"><a href="../worlds/burundi.html">Burundi</a><span aria-hidden="true">→</span><a href="../worlds/india.html">India</a><span aria-hidden="true">→</span><a href="../worlds/dubai.html">Dubai</a><span aria-hidden="true">→</span><a href="../worlds/london.html">UK</a><span aria-hidden="true">→</span><a href="../worlds/ethiopia.html">Ethiopia</a></span>
+        <button class="header-k" type="button" data-open-palette aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Open the atlas index and search (Ctrl K)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <span>Ctrl K</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="chapter">
+      <header class="chapter-hero">
+        <div class="container chapter-hero__inner">
+          <p class="chapter-kicker"><span class="kicker-dot" aria-hidden="true"></span> Software study · Python · Godot</p>
+          <h1 class="chapter-title">Small software, <em>deliberately built.</em></h1>
+          <p class="chapter-lead">Two tracks in one showcase: object-oriented Python command-line tools with clear seams, and a compact Godot 2D platformer that treats movement as a system. Both are built to be read, run and revised.</p>
+          <div class="chapter-meta">
+            <span class="mono">Python · Godot · Git</span>
+            <span class="chapter-meta__sep" aria-hidden="true"></span>
+            <span>Software study</span>
+            <span class="chapter-meta__sep" aria-hidden="true"></span>
+            <span>Beyond the route</span>
+          </div>
+          <div class="tag-row">
+            <span class="tag">Python</span>
+            <span class="tag">OOP</span>
+            <span class="tag">CLI</span>
+            <span class="tag">Godot</span>
+            <span class="tag">2D</span>
+            <span class="tag tag--draft">Study</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="region-rule" aria-hidden="true"><span></span></div>
+
+      <div class="container chapter-body">
+        <section class="chapter-section" id="overview" aria-labelledby="overview-title">
+          <div class="section-grid">
+            <aside class="section-aside">
+              <p class="section-kicker">01 / Overview</p>
+              <p class="section-note">A software study is a place to show judgement: what to abstract, what to keep flat, and how to make the code easy to hand over.</p>
+            </aside>
+            <div class="section-main">
+              <h2 class="section-title" id="overview-title">Two tracks, <em>one standard.</em></h2>
+              <p class="lead">The Python tools are small on purpose: clear command boundaries, typed data, a service layer that does not care where the data came from. The platformer is small on purpose too: one player, one level, one loop that is easy to feel out.</p>
+              <div class="gallery-grid">
+                <figure class="media-figure">
+                  <div class="media-frame">
+                    <img src="../assets/images/plate-software-cli.svg" width="1400" height="788" loading="lazy" decoding="async" alt="Editorial plate of a terminal window showing a Python command-line tool listing tools, with modular blocks and a small service-layer diagram beside it.">
+                  </div>
+                  <figcaption class="media-caption">
+                    <span><strong>Plate 05</strong> — Python CLI tools</span>
+                    <span>Terminal · service layer · data objects</span>
+                  </figcaption>
+                </figure>
+                <figure class="media-figure">
+                  <div class="media-frame">
+                    <img src="../assets/images/plate-software-game.svg" width="1400" height="788" loading="lazy" decoding="async" alt="Editorial plate of a Godot 2D platformer scene: a small player sprite, platforms, a patrolling enemy and a collectible, drawn on a warm paper grid.">
+                  </div>
+                  <figcaption class="media-caption">
+                    <span><strong>Plate 06</strong> — Godot 2D scene study</span>
+                    <span>Player · platforms · patrol</span>
+                  </figcaption>
+                </figure>
+              </div>
+              <div class="callout">
+                <p class="callout__label">What this chapter shows</p>
+                <p>Two small systems, each with an explicit structure: the CLI separates commands, services and storage; the platformer separates input, movement and state. The screenshots and repository links are still placeholders — the code and pages are the draft.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="chapter-section" id="python" aria-labelledby="python-title">
+          <div class="section-grid">
+            <aside class="section-aside">
+              <p class="section-kicker">02 / Python track</p>
+              <p class="section-note">Command-line tools are a good test of object design: the interface is narrow, the errors are visible, and the seams show.</p>
+            </aside>
+            <div class="section-main">
+              <h2 class="section-title" id="python-title">Boring commands, <em>clean seams.</em></h2>
+              <p class="lead">A small set of Python tools with a deliberate structure: a thin command layer, a service layer that owns the rules, and a storage boundary that can be swapped for tests or a different backend.</p>
+              <div class="two-col">
+                <div class="panel">
+                  <p class="panel__label">Structure</p>
+                  <h3>Commands → service → store</h3>
+                  <p>Commands parse arguments and format output. The service owns validation and domain rules. The store loads and saves typed records. Each boundary is small enough to test without a framework.</p>
+                </div>
+                <div class="panel">
+                  <p class="panel__label">Design notes</p>
+                  <h3>Types where they help</h3>
+                  <p>Frozen dataclasses for records, protocols for storage, explicit exceptions for invalid state. The goal is code that reads in one pass and fails with a useful message.</p>
+                </div>
+              </div>
+
+              <div class="code-viewer" data-code-viewer>
+                <div class="code-viewer__bar">
+                  <div class="code-tabs" role="tablist" aria-label="Python study code files">
+                    <button class="code-tab is-active" id="tab-py-service" type="button" role="tab" aria-selected="true" aria-controls="panel-py-service" tabindex="0" data-code-tab>inventory.py</button>
+                    <button class="code-tab" id="tab-py-cli" type="button" role="tab" aria-selected="false" aria-controls="panel-py-cli" tabindex="-1" data-code-tab>cli.py</button>
+                  </div>
+                  <button class="copy-btn" type="button" data-copy-code><span data-copy-label>Copy</span></button>
+                </div>
+                <div class="code-panels">
+                  <div class="code-panel" id="panel-py-service" role="tabpanel" aria-labelledby="tab-py-service" data-code-panel>
+<pre><code data-code-lang="python">from dataclasses import dataclass
+from typing import Protocol
+
+
+class Store(Protocol):
+    def load(self) -> list[dict]: ...
+    def save(self, rows: list[dict]) -> None: ...
+
+
+@dataclass(frozen=True)
+class Tool:
+    name: str
+    category: str
+    checked_out: bool = False
+
+
+class InventoryService:
+    def __init__(self, store: Store) -> None:
+        self._store = store
+        self._tools: dict[str, Tool] = {}
+
+    def load(self) -> None:
+        for row in self._store.load():
+            tool = Tool(**row)
+            self._tools[tool.name] = tool
+
+    def check_out(self, name: str) -> Tool:
+        tool = self._tools.get(name)
+        if tool is None:
+            raise KeyError(f"Unknown tool: {name}")
+        if tool.checked_out:
+            raise ValueError(f"{name} is already checked out")
+        updated = Tool(tool.name, tool.category, True)
+        self._tools[name] = updated
+        return updated
+</code></pre>
+                  </div>
+                  <div class="code-panel" id="panel-py-cli" role="tabpanel" aria-labelledby="tab-py-cli" data-code-panel hidden>
+<pre><code data-code-lang="python"># Draft command shape: a thin wrapper around the service.
+import argparse
+from inventory import InventoryService
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="atlas-tools")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    checkout = sub.add_parser("checkout", help="Check a tool out")
+    checkout.add_argument("name")
+    sub.add_parser("list", help="List tools")
+    return parser
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    # Draft: construct the real store and service, then dispatch.
+    print(f"command: {args.command}")
+    return 0
+</code></pre>
+                  </div>
+                </div>
+                <p class="code-status" data-copy-status role="status" aria-live="polite"></p>
+              </div>
+              <p class="draft-note"><span class="tag tag--draft">Draft code</span> The skeleton shows the intended seams, not a finished tool. Add the real store, tests and usage notes before treating it as documentation.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="chapter-section" id="godot" aria-labelledby="godot-title">
+          <div class="section-grid">
+            <aside class="section-aside">
+              <p class="section-kicker">03 / Godot track</p>
+              <p class="section-note">A small 2D platformer: one player, a short level, and a movement model simple enough to tune by feel.</p>
+            </aside>
+            <div class="section-main">
+              <h2 class="section-title" id="godot-title">Movement as <em>a system.</em></h2>
+              <p class="lead">The platformer stays deliberately compact: a character body with gravity and jump, a few platforms, a patrolling enemy and a collectible. The interest is in how the pieces talk to each other — not in content volume.</p>
+              <div class="two-col">
+                <div class="panel">
+                  <p class="panel__label">Scene</p>
+                  <h3>One playable loop</h3>
+                  <p>Player, ground tiles, a handful of platforms, one patrol path and a collectible. A short level makes it easier to test whether the movement actually feels right.</p>
+                </div>
+                <div class="panel">
+                  <p class="panel__label">State</p>
+                  <h3>Idle · run · jump · fall</h3>
+                  <p>The player is a small state machine. Input sets intent; the physics step resolves it. Keeping those separate makes it easier to add coyote time or a jump buffer later.</p>
+                </div>
+              </div>
+
+              <div class="code-viewer" data-code-viewer>
+                <div class="code-viewer__bar">
+                  <div class="code-tabs" role="tablist" aria-label="Godot study code files">
+                    <button class="code-tab is-active" id="tab-gd-player" type="button" role="tab" aria-selected="true" aria-controls="panel-gd-player" tabindex="0" data-code-tab>player.gd</button>
+                    <button class="code-tab" id="tab-gd-patrol" type="button" role="tab" aria-selected="false" aria-controls="panel-gd-patrol" tabindex="-1" data-code-tab>patrol.gd</button>
+                  </div>
+                  <button class="copy-btn" type="button" data-copy-code><span data-copy-label>Copy</span></button>
+                </div>
+                <div class="code-panels">
+                  <div class="code-panel" id="panel-gd-player" role="tabpanel" aria-labelledby="tab-gd-player" data-code-panel>
+<pre><code data-code-lang="gdscript">extends CharacterBody2D
+
+# Draft tuning values — speeds are in px/s, gravity in px/s².
+@export var run_speed: float = 180.0
+@export var jump_velocity: float = -320.0
+@export var gravity: float = 980.0
+
+func _physics_process(delta: float) -> void:
+    if not is_on_floor():
+        velocity.y += gravity * delta
+
+    if Input.is_action_just_pressed("jump") and is_on_floor():
+        velocity.y = jump_velocity
+
+    var direction := Input.get_axis("move_left", "move_right")
+    velocity.x = direction * run_speed
+    move_and_slide()
+</code></pre>
+                  </div>
+                  <div class="code-panel" id="panel-gd-patrol" role="tabpanel" aria-labelledby="tab-gd-patrol" data-code-panel hidden>
+<pre><code data-code-lang="gdscript">extends Node2D
+
+# Draft patrol loop: move between two markers, then reverse.
+@export var left_marker: Node2D
+@export var right_marker: Node2D
+@export var speed: float = 60.0
+
+var direction: float = 1.0
+
+func _process(delta: float) -> void:
+    var target := right_marker if direction > 0.0 else left_marker
+    global_position = global_position.move_toward(target.global_position, speed * delta)
+    if global_position.distance_to(target.global_position) < 1.0:
+        direction *= -1.0
+</code></pre>
+                  </div>
+                </div>
+                <p class="code-status" data-copy-status role="status" aria-live="polite"></p>
+              </div>
+              <p class="draft-note"><span class="tag tag--draft">Draft code</span> Tuning values are starting points. Replace them with values you have actually played, and keep the input map and node names in sync with the project.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="chapter-section" id="next" aria-labelledby="next-title">
+          <div class="section-grid">
+            <aside class="section-aside">
+              <p class="section-kicker">04 / Next</p>
+              <p class="section-note">The next step for both tracks is the same: make the code runnable from a fresh checkout and show the interface honestly.</p>
+            </aside>
+            <div class="section-main">
+              <h2 class="section-title" id="next-title">Show the work, <em>not the screenshots.</em></h2>
+              <div class="callout">
+                <p class="callout__label">What is still planned</p>
+                <p>A public repository with run instructions, a short terminal capture for the CLI, and a browser or downloadable build for the platformer. Those become live links only once they exist.</p>
+                <p><a href="../index.html#work" data-veil><strong>Back to the project index →</strong></a></p>
+              </div>
+              <div class="link-slots" aria-label="Planned links">
+                <span class="link-slot">Repository · planned</span>
+                <span class="link-slot">CLI usage notes · planned</span>
+                <span class="link-slot">Playable build · planned</span>
+              </div>
+              <p class="draft-note"><span class="tag tag--draft">Draft links</span> No placeholder is a live link. The only live external link in the atlas is the GitHub profile in the footer.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <nav class="chapter-route" aria-label="Chapter navigation">
+        <div class="container chapter-route__grid">
+          <a class="route-card" href="./london-chapter.html" data-region="london" data-veil style="--route-accent:#1f5340">
+            <span class="route-card__kicker">Flagship</span>
+            <span class="route-card__title">Unit 4004</span>
+            <span class="route-card__meta">London chapter</span>
+          </a>
+          <a class="route-card" href="../index.html#work" data-veil>
+            <span class="route-card__kicker">Scan</span>
+            <span class="route-card__title">Project index</span>
+            <span class="route-card__meta">Recruiter ledger</span>
+          </a>
+          <a class="route-card" href="./starter-template.html" data-region="dubai" data-veil>
+            <span class="route-card__kicker">Build on it</span>
+            <span class="route-card__title">Starter chapter</span>
+            <span class="route-card__meta">Theme-switching blank template</span>
+          </a>
+        </div>
+      </nav>
+      <nav class="chapter-pager" aria-label="Chapter pager">
+        <div class="container chapter-pager__inner">
+          <a href="./london-chapter.html">
+            <span>← Previous</span>
+            <strong>UK / London</strong>
+          </a>
+          <a class="chapter-pager__map" href="../index.html#worlds">
+            <span>World Map</span>
+            <strong>Back to the atlas</strong>
+          </a>
+          <a href="../about-burundi.html">
+            <span>Start again →</span>
+            <strong>Burundi</strong>
+          </a>
+        </div>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <p class="footer-name">Jose Bapfinda Fleury</p>
+        <p class="footer-line">An engineering atlas in progress — CAD, mechatronics, embedded systems and software. Lived-in places, built things.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div class="footer-col">
+          <p class="footer-head">Atlas</p>
+          <a href="../index.html#worlds">Map</a>
+          <a href="../index.html#work">Project index</a>
+          <a href="../index.html#method">Method</a>
+        </div>
+        <div class="footer-col">
+          <p class="footer-head">Worlds &amp; notebooks</p>
+          <a href="../worlds/burundi.html">Burundi</a>
+          <a href="../worlds/india.html">India</a>
+          <a href="../worlds/dubai.html">Dubai</a>
+          <a href="../worlds/london.html">UK</a>
+          <a href="../worlds/ethiopia.html">Ethiopia</a>
+          <a href="../projects/software-study.html">Software study</a>
+        </div>
+      </nav>
+      <div class="footer-meta">
+        <a class="footer-github" href="https://github.com/2GHYT" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        <p>© <span data-year>2026</span> Jose Bapfinda Fleury · Built as a static atlas</p>
+        <p class="footer-note">Open Earth data · Natural Earth · offline map · Draft template</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="draft-pill" data-draft-pill role="note">
+    <span>Draft Template</span>
+    <button type="button" data-dismiss-draft aria-label="Dismiss draft notice">×</button>
+  </div>
+
+  <dialog class="palette-dialog" data-palette aria-label="Atlas command palette">
+    <div class="palette-panel">
+      <div class="palette-head">
+        <span class="palette-eyebrow">Atlas index</span>
+        <button class="palette-close" type="button" data-close-palette aria-label="Close palette">Esc</button>
+      </div>
+      <label class="sr-only" for="palette-input">Search chapters, projects, places and sections</label>
+      <input class="palette-input" id="palette-input" data-palette-input type="search" placeholder="Search places, chapters, sections…" autocomplete="off" spellcheck="false">
+      <ul class="palette-list" data-palette-list role="listbox" aria-label="Atlas destinations"></ul>
+      <p class="palette-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
+    </div>
+  </dialog>
+
+  <!-- TODO: add repository, CLI notes and playable build links once they exist. -->
+  <script defer src="../js/atlas-data.js"></script>
+  <script defer src="../js/app.js"></script>
+  <script defer src="../js/transitions.js"></script>
+</body>
+</html>

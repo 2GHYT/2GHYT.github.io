@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-labelledby="title desc">
+  <title id="title">Optical path: camera, 45 degree mirror and a Size 00 capsule</title>
+  <desc id="desc">A Portland stone drafting plate showing a side elevation of the camera above a 45 degree mirror. A dashed optical path turns from the camera down to a scan zone holding a capsule of about 23 millimetres, with a 45 degree angle marked.</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1b1f1e" stroke-opacity=".07" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5f2eb"/>
+      <stop offset=".58" stop-color="#eeece5"/>
+      <stop offset="1" stop-color="#e1ddd3"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#stone)"/>
+  <rect width="1200" height="900" fill="url(#grid)"/>
+  <rect x="40" y="40" width="1120" height="820" fill="none" stroke="#1b1f1e" stroke-opacity=".26" stroke-width="1.5"/>
+
+  <style>
+    .k { font-family: Consolas, 'Courier New', monospace; font-size: 12.5px; letter-spacing: 4px; fill: #6e716a; }
+    .h { font-family: Georgia, 'Times New Roman', serif; font-size: 44px; fill: #1b1f1e; letter-spacing: -0.8px; }
+    .i { font-family: Georgia, 'Times New Roman', serif; font-style: italic; fill: #1f5340; }
+    .lbl { font-family: Consolas, 'Courier New', monospace; font-size: 12px; letter-spacing: 1.6px; fill: #1b1f1e; }
+    .lbl-m { font-family: Consolas, 'Courier New', monospace; font-size: 10.5px; letter-spacing: 1.2px; fill: #74776f; }
+    .lbl-g { font-family: Consolas, 'Courier New', monospace; font-size: 12px; letter-spacing: 1.6px; fill: #1f5340; }
+    .lbl-r { font-family: Consolas, 'Courier New', monospace; font-size: 12px; letter-spacing: 1.6px; fill: #b23a32; }
+    .outline { fill: none; stroke: #1b1f1e; stroke-width: 2.2; stroke-linejoin: round; }
+    .thin { fill: none; stroke: #1b1f1e; stroke-width: 1.2; stroke-opacity: .5; }
+    .mirror { fill: none; stroke: #1b1f1e; stroke-width: 6; stroke-linecap: round; }
+    .beam { fill: none; stroke: #b23a32; stroke-width: 2; stroke-dasharray: 6 8; stroke-linecap: round; }
+    .beam-green { fill: none; stroke: #1f5340; stroke-width: 1.6; stroke-dasharray: 3 7; stroke-linecap: round; }
+    .dash { fill: none; stroke: #6e716a; stroke-width: 1.1; stroke-dasharray: 3 7; }
+  </style>
+
+  <text x="80" y="102" class="k">GALLERY 02 · OPTICAL PATH</text>
+  <text x="78" y="162" class="h">Look down, <tspan class="i">then across.</tspan></text>
+  <text x="80" y="194" class="lbl-m">SIDE ELEVATION · CAMERA + 45 deg MIRROR · NOT TO SCALE</text>
+
+  <!-- baseboard -->
+  <rect x="116" y="672" width="968" height="54" rx="4" fill="#fbf8f2" stroke="#1b1f1e" stroke-width="2.4"/>
+  <path d="M 116 726 H 1084" stroke="#1b1f1e" stroke-opacity=".3"/>
+  <text x="140" y="706" class="lbl-m">BASEBOARD · 300 mm × 200 mm · DRAFT</text>
+
+  <!-- camera -->
+  <g>
+    <rect x="430" y="250" width="196" height="98" rx="10" fill="#242f2e" stroke="#1b1f1e" stroke-width="2.4"/>
+    <circle cx="528" cy="360" r="17" fill="#242f2e" stroke="#1b1f1e" stroke-width="2.4"/>
+    <circle cx="528" cy="360" r="8" fill="#93d6b4"/>
+    <circle cx="528" cy="274" r="4" fill="#b23a32"/>
+    <text x="650" y="286" class="lbl">CAMERA</text>
+    <text x="650" y="304" class="lbl-m">SAMSUNG GALAXY A25 · DRAFT SLOT</text>
+    <text x="650" y="322" class="lbl-m">VIEW AXIS</text>
+  </g>
+
+  <!-- light path camera -> mirror -> capsule -->
+  <path d="M 528 378 V 484" class="beam"/>
+  <path d="M 528 484 L 528 640" class="beam"/>
+  <path d="M 528 378 V 484" class="beam-green"/>
+  <path d="M 528 484 L 528 640" class="beam-green"/>
+
+  <!-- mirror -->
+  <g transform="rotate(45 528 484)">
+    <rect x="428" y="470" width="200" height="28" rx="3" fill="#e7e2d8" stroke="#1b1f1e" stroke-width="2.4"/>
+    <rect x="430" y="472" width="196" height="10" fill="#b9b3a6"/>
+  </g>
+  <path d="M 478 534 C 490 556, 512 568, 536 572" fill="none" stroke="#1f5340" stroke-width="1.6"/>
+  <path d="M 478 534 L 464 544 L 474 560" fill="none" stroke="#1f5340" stroke-width="1.6"/>
+  <text x="478" y="600" class="lbl-g">45 deg</text>
+  <text x="682" y="482" class="lbl">45 deg MIRROR</text>
+  <text x="682" y="500" class="lbl-m">REDIRECTS THE VIEW TO THE SCAN ZONE</text>
+
+  <!-- scan zone and capsule -->
+  <ellipse cx="528" cy="668" rx="110" ry="18" fill="#93d6b4" fill-opacity=".22" stroke="#1f5340" stroke-width="1.4"/>
+  <ellipse cx="528" cy="646" rx="46" ry="20" fill="#f6f1e6" stroke="#1b1f1e" stroke-width="2.4"/>
+  <path d="M 482 646 H 574" stroke="#1b1f1e" stroke-opacity=".35"/>
+  <path d="M 528 626 V 618" stroke="#1b1f1e" stroke-opacity=".4"/>
+  <text x="720" y="648" class="lbl-g">SCAN ZONE</text>
+  <text x="720" y="666" class="lbl-m">SIZE 00 CAPSULE · APPROX. 23 mm</text>
+
+  <!-- annotation lines -->
+  <path d="M 318 640 H 404" class="dash"/>
+  <circle cx="318" cy="640" r="4" fill="#b23a32"/>
+  <text x="196" y="628" class="lbl-r">REJECT</text>
+  <text x="196" y="646" class="lbl-m">DIVERTED BY GATE</text>
+
+  <path d="M 1010 640 H 880" class="dash"/>
+  <circle cx="1010" cy="640" r="4" fill="#1f5340"/>
+  <text x="900" y="616" class="lbl-g">GOOD</text>
+  <text x="888" y="634" class="lbl-m">CONTINUES PAST THE GATE</text>
+
+  <!-- footer -->
+  <text x="80" y="846" class="lbl-m">PORTLAND STONE · SLATE · RACING GREEN · SIGNAL RED</text>
+  <text x="1120" y="846" text-anchor="end" class="lbl-m">CONCEPT DIAGRAM · NOT LAB DATA</text>
+</svg>

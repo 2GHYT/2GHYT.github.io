@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>London — Unit 4004 Flagship | Jose Bapfinda Fleury</title>
+  <meta name="description" content="London chapter: Unit 4004, an AI-driven quality-control and sorting rig for Size 00 capsules — metric BOM, gallery, and an interactive schematic demo (not lab data).">
+  <meta name="author" content="Jose Bapfinda Fleury">
+  <meta name="theme-color" content="#eeece5">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="London — Unit 4004 Flagship | Interactive Engineering Atlas">
+  <meta property="og:description" content="Quiet precision, moving parts: a 300 × 200 mm capsule sorting rig with a camera, mirror, SG90 gate and a Python vision loop.">
+  <meta property="og:locale" content="en_GB">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/regions.css">
+  <link rel="stylesheet" href="../css/map.css">
+</head>
+<body class="page page--chapter" data-page="london" data-region="london" data-root="..">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="Jose Bapfinda Fleury — Atlas home">
+        <span class="brand__mark" aria-hidden="true"></span>
+        Jose Bapfinda Fleury
+      </a>
+      <nav class="site-nav site-nav--chapter" aria-label="Primary">
+        <a class="nav-link nav-back" href="../index.html#worlds">← Back to Map</a>
+        <span class="mini-route" aria-label="Worlds"><a href="../worlds/burundi.html">Burundi</a><span aria-hidden="true">→</span><a href="../worlds/india.html">India</a><span aria-hidden="true">→</span><a href="../worlds/dubai.html">Dubai</a><span aria-hidden="true">→</span><a href="../worlds/london.html">UK</a><span aria-hidden="true">→</span><a href="../worlds/ethiopia.html">Ethiopia</a></span>
+        <button class="header-k" type="button" data-open-palette aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Open the atlas index and search (Ctrl K)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <span>Ctrl K</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="chapter">
+      <header class="chapter-hero">
+        <div class="container chapter-hero__inner">
+          <p class="chapter-kicker"><span class="kicker-dot" aria-hidden="true"></span> 04 · London · Unit 4004 flagship</p>
+          <h1 class="chapter-title">Quiet precision, <em>moving parts.</em></h1>
+          <p class="chapter-lead">Unit 4004 is a camera-guided, AI-assisted quality-control and sorting rig for Size 00 capsules: a 300 × 200 mm baseboard, a 45 deg mirror, an SG90 sorting gate, an Elegoo UNO R3 and a Python vision loop.</p>
+          <div class="chapter-meta">
+            <span class="mono">51.51° N · 0.13° W</span>
+            <span class="chapter-meta__sep" aria-hidden="true"></span>
+            <span>Flagship chapter</span>
+            <span class="chapter-meta__sep" aria-hidden="true"></span>
+            <span>04 / 05</span>
+          </div>
+          <div class="tag-row">
+            <span class="tag">Flagship</span>
+            <span class="tag">Mechatronics</span>
+            <span class="tag">Vision</span>
+            <span class="tag tag--draft">Build in progress</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="region-rule" aria-hidden="true"><span></span></div>
+
+      <div class="container chapter-body">
+        <section class="chapter-section" id="overview" aria-labelledby="overview-title">
+          <div class="section-grid">
+            <aside class="section-aside">
+              <p class="section-kicker">01 / Overview</p>
+              <p class="section-note">The current flagship. Everything on this page is a draft build note until the physical rig and test data catch up.</p>
+            </aside>
+            <div class="section-main">
+              <h2 class="section-title" id="overview-title">One small rig, <em>four decisions.</em></h2>
+              <p class="lead">Feed a capsule. Look at it through a mirror. Decide whether it is good. Move a gate. The rig is small enough to explain in one breath — and that is the point.</p>
+              <div class="two-col two-col--wide">
+                <div class="prose">
+                  <p><strong>Chassis and chute.</strong> A 300 × 200 mm baseboard carries the feed chute, the scan zone, the gate and two collection points. Keeping the layout on one datum makes the optical and mechanical decisions easier to check.</p>
+                  <p><strong>Vision loop.</strong> A Samsung Galaxy A25 camera slot is aimed at a 45 deg mirror so the view looks down onto the capsule in the scan zone. A Python loop checks the captured image for capsule defects; the model and thresholds are still drafts.</p>
+                  <p><strong>Sorting gate.</strong> An SG90 micro servo, driven from an Elegoo UNO R3, diverts rejected capsules into a separate bin. Good capsules continue to the good bin.</p>
+                  <p class="draft-note"><span class="tag tag--draft">Draft copy</span> Replace this overview with measured build notes as the rig comes together.</p>
+                </div>
+                <div class="panel">
+                  <p class="panel__label">Build snapshot</p>
+                  <h3>Feed → scan → gate → bin</h3>
+                  <p>The capsule leaves the feed chute, passes the scan zone under a 45 deg mirror, then meets the SG90 gate. Good capsules continue to the good bin; rejected capsules are diverted to the reject bin.</p>
+                  <p>The plan view, optical path and gate close-up live in the gallery below. They are draft schematic plates, not photographs.</p>
+                  <div class="link-slots">
+                    <span class="link-slot">Plate 04 · rig plan · below</span>
+                    <span class="link-slot">Build video · planned</span>
+                  </div>
+                </div>
+              </div>
+              <div class="tag-row" style="margin-top:24px;">
+                <span class="tag">Baseboard · 300 × 200 mm</span>
+                <span class="tag">Capsules · Size 00, approx. 23 mm</span>
+                <span class="tag">Mirror · 45 deg</span>
+                <span class="tag">Gate · SG90</span>
+                <span class="tag">Controller · Elegoo UNO R3</span>
+                <span class="tag">Camera · Samsung Galaxy A25</span>
+              </div>
+              <div class="callout">
+                <p class="callout__label">What is real on this page</p>
+                <p>The component list and metric dimensions are the working build plan. The schematic demo below is a simulation — its counters track browser-session drops, not lab performance. No accuracy figures are claimed until there are tests to support them.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="chapter-section" id="gallery" aria-labelledby="gallery-title">
+          <div class="section-grid">
+            <aside class="section-aside">
+              <p class="section-kicker">02 / Gallery</p>
+              <p class="section-note">Draft schematic plates, drawn for this template. Swap them for photographs or CAD captures once the build exists.</p>
+            </aside>
+            <div class="section-main">
+              <h2 class="section-title" id="gallery-title">The rig, <em>on paper.</em></h2>
+              <p class="lead">Three views of the same idea: the plan, the optical path and the gate. Each plate is a placeholder with a real job — to make the layout inspectable before the build.</p>
+              <div class="gallery-grid">
+                <figure class="media-figure media-figure--wide">
+                  <div class="media-frame">
+                    <img src="../assets/images/plate-london-rig.svg" width="1400" height="788" loading="lazy" decoding="async" alt="First gallery plate: top-down rig layout on a 300 by 200 millimetre baseboard with feed, camera, mirror, scan zone, servo gate and good and reject bins.">
+                  </div>
+                  <figcaption class="media-caption">
+                    <span><strong>Gallery 01</strong> — plan view, draft</span>
+                    <span>300 × 200 mm baseboard</span>
+                  </figcaption>
+                </figure>
+                <figure class="media-figure">
+                  <div class="media-frame">
+                    <img src="../assets/images/plate-london-mirror.svg" width="1200" height="900" loading="lazy" decoding="async" alt="Second gallery plate: side elevation showing the camera above a 45 degree mirror, an optical path down to a Size 00 capsule of about 23 millimetres, and the scan zone.">
+                  </div>
+                  <figcaption class="media-caption">
+                    <span><strong>Gallery 02</strong> — optical path</span>
+                    <span>45 deg mirror · approx. 23 mm capsule</span>
+                  </figcaption>
+                </figure>
+                <figure class="media-figure">
+                  <div class="media-frame">
+                    <img src="../assets/images/plate-london-gate.svg" width="1200" height="900" loading="lazy" decoding="async" alt="Third gallery plate: close-up diagram of the SG90 gate arm switching the capsule path between the good chute and the reject chute.">
+                  </div>
+                  <figcaption class="media-caption">
+                    <span><strong>Gallery 03</strong> — sorting gate</span>
+                    <span>SG90 · good / reject</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="chapter-section" id="bom" aria-labelledby="bom-title">
+          <div class="section-grid">
+            <aside class="section-aside">
+              <p class="section-kicker">03 / Specs &amp; BOM</p>
+              <p class="section-note">Metric units only. Quantities and notes stay as drafts until the physical build catches up with the page.</p>
+            </aside>
+            <div class="section-main">
+              <h2 class="section-title" id="bom-title">Metric bill of materials.</h2>
+              <p class="lead">The table is generated from the atlas data file so the page and the project index agree on the same components. Draft quantities are marked as such.</p>
+              <p class="mobile-hint">Swipe the table sideways →</p>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Metric bill of materials, scroll horizontally if needed">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Item</th>
+                      <th scope="col">Spec / metric</th>
+                      <th scope="col">Qty</th>
+                      <th scope="col">Role / notes</th>
+                    </tr>
+                  </thead>
+                  <tbody data-bom-body>
+                    <tr>
+                      <td><strong>Baseboard</strong></td>
+                      <td class="num">300 mm × 200 mm</td>
+                      <td class="num">1</td>
+                      <td>Rig platform and mounting datum.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Test capsules</strong></td>
+                      <td class="num">Size 00, approx. 23 mm</td>
+                      <td class="num">Batch TBD</td>
+                      <td>Good and defective test pieces.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="table-meta">
+                <span>All dimensions in mm · angles in deg</span>
+                <span>Qty and notes are placeholders where marked</span>
+              </div>
+              <noscript>
+                <div class="callout">
+                  <p class="callout__label">BOM with JavaScript off</p>
+                  <p>Baseboard — 300 mm × 200 mm — qty 1. Test capsules — Size 00, approx. 23 mm — batch TBD. Micro servo — SG90 — qty 1. Microcontroller — Elegoo UNO R3 — qty 1. Mirror — 45 deg mount — qty 1. Camera — Samsung Galaxy A25 — qty 1.</p>
+                </div>
+              </noscript>
+              <p class="draft-note"><span class="tag tag--draft">Draft BOM</span> Confirm part variants, supply voltage and mounting hardware before treating this as a purchase list.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="chapter-section" id="demo" aria-labelledby="demo-title">
+          <div class="section-grid">
+            <aside class="section-aside">
+              <p class="section-kicker">04 / Interactive demo</p>
+              <p class="section-note">A schematic demonstration of the feed → scan → gate → bin logic. Not lab data, not a measured accuracy test.</p>
+            </aside>
+            <div class="section-main">
+              <h2 class="section-title" id="demo-title">Watch the logic <em>move.</em></h2>
+              <p class="lead">Drop a good or defective capsule and the schematic steps through the same sequence as the concept: feed, scan pause, gate decision, bin. It is a clear picture of the logic — not a claim about performance.</p>
+
+              <div class="sim" data-capsule-sim>
+                <div class="sim__header">
+                  <div>
+                    <p class="panel__label">Simulation · capsule sorter</p>
+                    <h3 class="sim__header-title">Feed → scan → gate → bin</h3>
+                  </div>
+                  <p class="sim__disclaimer">Interactive Schematic Demo — not lab data</p>
+                </div>
+                <p class="sim__scroll-hint">Swipe / scroll schematic →</p>
+                <div class="sim__stage" tabindex="0" role="region" aria-label="Capsule sorter schematic, scroll horizontally if needed">
+                  <svg class="sim__svg" viewBox="0 0 960 600" role="img" aria-labelledby="sim-title sim-desc">
+                    <title id="sim-title">Interactive schematic of the Unit 4004 capsule sorter</title>
+                    <desc id="sim-desc">A capsule travels from a feed chute past a camera scan point to an SG90 servo gate that sends good capsules to the good bin and defective capsules to the reject bin. Counts are simulated, not lab data.</desc>
+                    <defs>
+                      <pattern id="sim-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                        <path class="sim-gridline" d="M 32 0 L 0 0 0 32"/>
+                      </pattern>
+                    </defs>
+                    <rect class="sim-frame" x="24" y="24" width="912" height="552" rx="22"/>
+                    <rect class="sim-board" x="44" y="76" width="872" height="444" rx="16"/>
+                    <rect class="sim-board-grid" x="44" y="76" width="872" height="444" rx="16"/>
+                    <rect class="sim-baseboard" x="64" y="94" width="832" height="408" rx="14"/>
+                    <text class="sim-title" x="50" y="59">UNIT 4004 · CAPSULE SORTER</text>
+                    <text class="sim-meta" x="910" y="59" text-anchor="end">SCHEMATIC · NOT TO SCALE</text>
+                    <text class="sim-meta" x="480" y="552" text-anchor="middle">BASEBOARD FOOTPRINT · 300 mm × 200 mm · SIMULATION ONLY</text>
+
+                    <g class="sim-construction" opacity=".36">
+                      <circle cx="330" cy="306" r="82" stroke-dasharray="6 10"/>
+                      <path d="M 330 214 V 398 M 238 306 H 422" stroke-dasharray="5 10"/>
+                    </g>
+
+                    <path class="sim-branch" d="M 492 382 C 486 420 468 446 444 466"/>
+                    <path class="sim-branch-inner" d="M 492 382 C 486 420 468 446 444 466"/>
+                    <path class="sim-branch-center" d="M 492 382 C 486 420 468 446 444 466"/>
+
+                    <path class="sim-chute" d="M 178 184 L 330 306 L 492 382 L 706 462"/>
+                    <path class="sim-chute-inner" d="M 178 184 L 330 306 L 492 382 L 706 462"/>
+                    <path class="sim-chute-center" d="M 178 184 L 330 306 L 492 382 L 706 462"/>
+
+                    <path id="sim-bin-good" class="sim-bin sim-bin--good" d="M 636 434 L 648 502 L 820 502 L 832 434"/>
+                    <text class="sim-label--good" x="734" y="492">GOOD</text>
+                    <path id="sim-bin-reject" class="sim-bin sim-bin--reject" d="M 358 444 L 370 502 L 516 502 L 528 444"/>
+                    <text class="sim-label--bad" x="443" y="492">REJECT</text>
+
+                    <rect class="sim-box" x="112" y="106" width="132" height="54" rx="12"/>
+                    <text class="sim-label" x="178" y="130" text-anchor="middle">FEED</text>
+                    <text class="sim-label--muted" x="178" y="148" text-anchor="middle" style="font-size: 11px;">SIZE 00 · ~23 mm</text>
+
+                    <rect class="sim-box" x="224" y="132" width="150" height="50" rx="10"/>
+                    <text class="sim-label" x="299" y="157" text-anchor="middle">CAMERA</text>
+                    <circle class="sim-box" cx="299" cy="190" r="8"/>
+                    <path class="sim-mirror" d="M 292 226 L 328 262"/>
+                    <path class="sim-beam" d="M 299 198 L 330 306"/>
+                    <text class="sim-label--muted" x="338" y="238">45 deg mirror</text>
+
+                    <circle class="sim-scan-ring" cx="330" cy="306" r="34"/>
+                    <text class="sim-label--accent" x="246" y="330">SCAN</text>
+
+                    <rect class="sim-box sim-box--amber" x="522" y="300" width="96" height="54" rx="10"/>
+                    <text class="sim-label--gate" x="570" y="322" text-anchor="middle">SG90</text>
+                    <text class="sim-label--muted" x="570" y="339" text-anchor="middle" style="font-size: 11px;">GATE SERVO</text>
+
+                    <path id="sim-guide-good" d="M 178 184 L 330 306 L 492 382 L 706 462" fill="none" stroke="none"/>
+                    <path id="sim-guide-defect" d="M 178 184 L 330 306 L 492 382 C 486 420 468 446 444 466" fill="none" stroke="none"/>
+
+                    <g id="sim-capsule" class="sim-capsule" transform="translate(178 184)">
+                      <rect class="sim-capsule__body" x="-27" y="-11" width="54" height="22" rx="11"/>
+                      <path class="sim-capsule__seam" d="M 0 -10 V 10"/>
+                    </g>
+
+                    <g id="sim-gate-arm" class="sim-gate-arm">
+                      <line x1="492" y1="382" x2="530" y2="324"/>
+                      <circle cx="492" cy="382" r="8"/>
+                    </g>
+                  </svg>
+                </div>
+
+                <div class="sim__panel">
+                  <div class="sim__controls" role="group" aria-label="Schematic demo controls">
+                    <button class="btn btn--secondary" type="button" data-sim-action="good">Drop Good Capsule</button>
+                    <button class="btn btn--danger" type="button" data-sim-action="defect">Drop Defective Capsule</button>
+                    <button class="btn btn--primary" type="button" data-sim-action="auto">Auto-Run 5×</button>
+                    <button class="btn btn--ghost" type="button" data-sim-action="reset">Reset</button>
+                  </div>
+                  <div class="sim__readout">
+                    <p class="sim__status" data-sim-status data-tone="idle" role="status" aria-live="polite">Ready. Drop a good or defective capsule to run the schematic.</p>
+                    <dl class="sim__counters" aria-label="Simulation counters">
+                      <div class="sim__counter">
+                        <dt>Good accepted</dt>
+                        <dd data-sim-count="good">0</dd>
+                      </div>
+                      <div class="sim__counter">
+                        <dt>Defective rejected</dt>
+                        <dd data-sim-count="defect">0</dd>
+                      </div>
+                      <div class="sim__counter">
+                        <dt>Total simulated</dt>
+                        <dd data-sim-count="total">0</dd>
+                      </div>
+                    </dl>
+                  </div>
+                  <p class="sim__footnote">Interactive Schematic Demo — not lab data. Counters track simulation drops in this browser session only; they are not measured performance.</p>
+                </div>
+              </div>
+              <p class="draft-note"><span class="tag tag--draft">Simulation only</span> The schematic is intentionally simple. It shows the sorting logic; it does not model timing, mechanics or vision accuracy.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="chapter-section" id="notes" aria-labelledby="notes-title">
+          <div class="section-grid">
+            <aside class="section-aside">
+              <p class="section-kicker">05 / Next build notes</p>
+              <p class="section-note">The build is the source of truth. These are the next things to earn a place on the page.</p>
+            </aside>
+            <div class="section-main">
+              <h2 class="section-title" id="notes-title">Make the claim <em>match the build.</em></h2>
+              <div class="two-col">
+                <div class="panel">
+                  <p class="panel__label">Next</p>
+                  <h3>Commission the rig</h3>
+                  <p>Confirm the pin map, mount the mirror at 45 deg, and check that both bins clear the gate sweep. The baseboard must stay the single mounting datum.</p>
+                </div>
+                <div class="panel">
+                  <p class="panel__label">Then</p>
+                  <h3>Log the vision loop</h3>
+                  <p>Capture a labelled set of good and defective capsules, write down the thresholds and the conditions, then replace the draft claims with a short methods note.</p>
+                </div>
+              </div>
+              <div class="callout">
+                <p class="callout__label">Beyond this chapter</p>
+                <p>The software study shows the other half of the practice: object-oriented Python CLI tools and a small Godot 2D platformer. Both are built to be read, run and revised.</p>
+                <p><a href="./software-study.html" data-region="atlas" data-veil><strong>Continue to the software study →</strong></a></p>
+              </div>
+              <div class="link-slots" aria-label="Planned links">
+                <span class="link-slot">Build video · planned</span>
+                <span class="link-slot">Onshape CAD · planned</span>
+                <span class="link-slot">Vision notebook · planned</span>
+                <span class="link-slot">Repository · planned</span>
+              </div>
+              <p class="draft-note"><span class="tag tag--draft">Draft links</span> No placeholder is a live link. The only live external link in the atlas is the GitHub profile in the footer.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <nav class="chapter-route" aria-label="Chapter navigation">
+        <div class="container chapter-route__grid">
+          <a class="route-card" href="./dubai-chapter.html" data-region="dubai" data-veil style="--route-accent:#9b6a37">
+            <span class="route-card__kicker">Previous · 03</span>
+            <span class="route-card__title">Dubai</span>
+            <span class="route-card__meta">Systems / CAD / Mechatronics</span>
+          </a>
+          <a class="route-card" href="../index.html#work" data-veil>
+            <span class="route-card__kicker">Scan</span>
+            <span class="route-card__title">Project index</span>
+            <span class="route-card__meta">Recruiter ledger</span>
+          </a>
+          <a class="route-card" href="../worlds/ethiopia.html" data-region="ethiopia" data-veil style="--route-accent:#B5412D">
+            <span class="route-card__kicker">Next world · 05</span>
+            <span class="route-card__title">Ethiopia</span>
+            <span class="route-card__meta">Thirteen months of light</span>
+          </a>
+        </div>
+      </nav>
+      <nav class="chapter-pager" aria-label="Chapter pager">
+        <div class="container chapter-pager__inner">
+          <a href="./dubai-chapter.html">
+            <span>← Previous</span>
+            <strong>Dubai</strong>
+          </a>
+          <a class="chapter-pager__map" href="../index.html#worlds">
+            <span>World Map</span>
+            <strong>Back to the atlas</strong>
+          </a>
+          <a href="../worlds/ethiopia.html">
+            <span>Next world →</span>
+            <strong>Ethiopia</strong>
+          </a>
+        </div>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <p class="footer-name">Jose Bapfinda Fleury</p>
+        <p class="footer-line">An engineering atlas in progress — CAD, mechatronics, embedded systems and software. Lived-in places, built things.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div class="footer-col">
+          <p class="footer-head">Atlas</p>
+          <a href="../index.html#worlds">Map</a>
+          <a href="../index.html#work">Project index</a>
+          <a href="../index.html#method">Method</a>
+        </div>
+        <div class="footer-col">
+          <p class="footer-head">Worlds &amp; notebooks</p>
+          <a href="../worlds/burundi.html">Burundi</a>
+          <a href="../worlds/india.html">India</a>
+          <a href="../worlds/dubai.html">Dubai</a>
+          <a href="../worlds/london.html">UK</a>
+          <a href="../worlds/ethiopia.html">Ethiopia</a>
+          <a href="../projects/software-study.html">Software study</a>
+        </div>
+      </nav>
+      <div class="footer-meta">
+        <a class="footer-github" href="https://github.com/2GHYT" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        <p>© <span data-year>2026</span> Jose Bapfinda Fleury · Built as a static atlas</p>
+        <p class="footer-note">Open Earth data · Natural Earth · offline map · Draft template</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="draft-pill" data-draft-pill role="note">
+    <span>Draft Template</span>
+    <button type="button" data-dismiss-draft aria-label="Dismiss draft notice">×</button>
+  </div>
+
+  <dialog class="palette-dialog" data-palette aria-label="Atlas command palette">
+    <div class="palette-panel">
+      <div class="palette-head">
+        <span class="palette-eyebrow">Atlas index</span>
+        <button class="palette-close" type="button" data-close-palette aria-label="Close palette">Esc</button>
+      </div>
+      <label class="sr-only" for="palette-input">Search chapters, projects, places and sections</label>
+      <input class="palette-input" id="palette-input" data-palette-input type="search" placeholder="Search places, chapters, sections…" autocomplete="off" spellcheck="false">
+      <ul class="palette-list" data-palette-list role="listbox" aria-label="Atlas destinations"></ul>
+      <p class="palette-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
+    </div>
+  </dialog>
+
+  <!-- TODO: replace gallery plates with real photographs/CAD captures, link the Onshape file, vision notebook and build video. -->
+  <script defer src="../js/atlas-data.js"></script>
+  <script defer src="../js/capsule-sim.js"></script>
+  <script defer src="../js/app.js"></script>
+  <script defer src="../js/transitions.js"></script>
+</body>
+</html>

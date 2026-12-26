@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 788" width="1400" height="788" role="img" aria-labelledby="title desc">
+  <title id="title">Unit 4004 rig plan: feed, scan, gate and bins</title>
+  <desc id="desc">A drafting plate on Portland stone paper showing a top view of the Unit 4004 capsule sorter. A 300 by 200 millimetre baseboard carries a feed chute, a camera and 45 degree mirror, a scan zone, an SG90 gate and good and reject bins.</desc>
+  <defs>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M 42 0 L 0 0 0 42" fill="none" stroke="#1b1f1e" stroke-opacity=".07" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5f2eb"/>
+      <stop offset=".58" stop-color="#eeece5"/>
+      <stop offset="1" stop-color="#e2ded4"/>
+    </linearGradient>
+    <radialGradient id="wash" cx=".8" cy=".2" r=".65">
+      <stop offset="0" stop-color="#1f5340" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#1f5340" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1400" height="788" fill="url(#stone)"/>
+  <rect width="1400" height="788" fill="url(#grid)"/>
+  <rect width="1400" height="788" fill="url(#wash)"/>
+  <rect x="42" y="42" width="1316" height="704" fill="none" stroke="#1b1f1e" stroke-opacity=".26" stroke-width="1.5"/>
+
+  <style>
+    .k { font-family: Consolas, 'Courier New', monospace; font-size: 13px; letter-spacing: 4px; fill: #6e716a; }
+    .h { font-family: Georgia, 'Times New Roman', serif; font-size: 42px; fill: #1b1f1e; letter-spacing: -0.8px; }
+    .i { font-family: Georgia, 'Times New Roman', serif; font-style: italic; fill: #1f5340; }
+    .lbl { font-family: Consolas, 'Courier New', monospace; font-size: 12px; letter-spacing: 1.6px; fill: #1b1f1e; }
+    .lbl-m { font-family: Consolas, 'Courier New', monospace; font-size: 10.5px; letter-spacing: 1.2px; fill: #74776f; }
+    .lbl-g { font-family: Consolas, 'Courier New', monospace; font-size: 12px; letter-spacing: 1.6px; fill: #1f5340; }
+    .lbl-r { font-family: Consolas, 'Courier New', monospace; font-size: 12px; letter-spacing: 1.6px; fill: #b23a32; }
+    .outline { fill: none; stroke: #1b1f1e; stroke-width: 2; }
+    .thin { fill: none; stroke: #1b1f1e; stroke-width: 1.2; stroke-opacity: .55; }
+    .chute { fill: none; stroke: #1b1f1e; stroke-width: 18; stroke-linecap: round; }
+    .chute-in { fill: none; stroke: #f4f1ea; stroke-width: 12; stroke-linecap: round; }
+    .chute-dash { fill: none; stroke: #1b1f1e; stroke-width: 1.6; stroke-dasharray: 3 9; stroke-linecap: round; }
+    .good { fill: none; stroke: #1f5340; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .good-dash { fill: none; stroke: #1f5340; stroke-width: 1.8; stroke-dasharray: 5 8; stroke-linecap: round; }
+    .reject { fill: none; stroke: #b23a32; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .reject-dash { fill: none; stroke: #b23a32; stroke-width: 1.8; stroke-dasharray: 5 8; stroke-linecap: round; }
+    .dim { fill: none; stroke: #6b6f68; stroke-width: 1.1; }
+  </style>
+
+  <text x="84" y="104" class="k">PLATE 04 · LONDON · FLAGSHIP</text>
+  <text x="82" y="162" class="h">Unit 4004, <tspan class="i">plan view.</tspan></text>
+  <text x="84" y="194" class="lbl-m">DRAFT LAYOUT · NOT TO SCALE · BASEBOARD 300 mm × 200 mm</text>
+
+  <!-- baseboard -->
+  <rect x="320" y="232" width="780" height="440" rx="10" fill="#fbf8f2" stroke="#1b1f1e" stroke-width="2.4"/>
+  <rect x="338" y="250" width="744" height="404" rx="6" fill="none" stroke="#1b1f1e" stroke-opacity=".2" stroke-dasharray="3 7"/>
+
+  <!-- dimension lines -->
+  <g>
+    <path d="M 320 216 H 1100" class="dim"/>
+    <path d="M 320 208 V 224 M 1100 208 V 224" class="dim"/>
+    <path d="M 320 216 L 334 211 L 334 221 Z M 1100 216 L 1086 211 L 1086 221 Z" fill="#6b6f68"/>
+    <text x="710" y="204" text-anchor="middle" class="lbl-m">300 mm</text>
+    <path d="M 304 232 V 672" class="dim"/>
+    <path d="M 296 232 H 312 M 296 672 H 312" class="dim"/>
+    <path d="M 304 232 L 299 246 L 309 246 Z M 304 672 L 299 658 L 309 658 Z" fill="#6b6f68"/>
+    <text x="286" y="458" text-anchor="middle" class="lbl-m" transform="rotate(-90 286 458)">200 mm</text>
+  </g>
+
+  <!-- feed -->
+  <rect x="366" y="250" width="160" height="68" rx="8" fill="#1f5340" fill-opacity=".08" stroke="#1f5340" stroke-width="2"/>
+  <text x="446" y="278" text-anchor="middle" class="lbl">FEED</text>
+  <text x="446" y="298" text-anchor="middle" class="lbl-m">SIZE 00 · ~23 mm</text>
+
+  <!-- chute to scan -->
+  <path d="M 446 318 C 470 370, 520 402, 590 420" class="chute"/>
+  <path d="M 446 318 C 470 370, 520 402, 590 420" class="chute-in"/>
+  <path d="M 446 318 C 470 370, 520 402, 590 420" class="chute-dash"/>
+
+  <!-- camera + mirror -->
+  <rect x="610" y="286" width="132" height="58" rx="7" fill="#242f2e" stroke="#1b1f1e" stroke-width="2"/>
+  <circle cx="678" cy="344" r="11" fill="#242f2e"/>
+  <circle cx="678" cy="344" r="5" fill="#93d6b4"/>
+  <path d="M 648 364 L 704 400" stroke="#1b1f1e" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 678 358 L 604 420" stroke="#b23a32" stroke-width="1.6" stroke-dasharray="4 6" stroke-linecap="round"/>
+  <text x="756" y="310" class="lbl">CAMERA</text>
+  <text x="756" y="328" class="lbl-m">SAMSUNG GALAXY A25 · DRAFT</text>
+  <text x="756" y="346" class="lbl-m">45 deg MIRROR</text>
+
+  <!-- scan zone -->
+  <circle cx="590" cy="420" r="44" fill="#93d6b4" fill-opacity=".18" stroke="#1f5340" stroke-width="2"/>
+  <circle cx="590" cy="420" r="58" fill="none" stroke="#1f5340" stroke-opacity=".38" stroke-dasharray="3 8"/>
+  <text x="520" y="498" class="lbl-g">SCAN</text>
+  <text x="520" y="516" class="lbl-m">CAPSULE INSPECTION</text>
+
+  <!-- chute past scan to gate -->
+  <path d="M 634 420 C 700 420, 740 430, 800 450" class="chute"/>
+  <path d="M 634 420 C 700 420, 740 430, 800 450" class="chute-in"/>
+  <path d="M 634 420 C 700 420, 740 430, 800 450" class="chute-dash"/>
+
+  <!-- gate servo -->
+  <rect x="794" y="352" width="104" height="56" rx="7" fill="#f4eee2" stroke="#1b1f1e" stroke-width="2"/>
+  <text x="846" y="376" text-anchor="middle" class="lbl">SG90</text>
+  <text x="846" y="394" text-anchor="middle" class="lbl-m">GATE SERVO</text>
+  <circle cx="846" cy="450" r="10" fill="#1b1f1e"/>
+  <path d="M 846 450 L 900 406" stroke="#1b1f1e" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 846 450 L 882 492" stroke="#b23a32" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round"/>
+  <path d="M 808 444 A 48 48 0 0 0 808 504" fill="none" stroke="#1f5340" stroke-width="1.4" stroke-dasharray="3 6"/>
+  <text x="922" y="386" class="lbl-m">PIVOT</text>
+
+  <!-- good path -->
+  <path d="M 872 458 C 920 480, 960 510, 1000 542" class="good"/>
+  <path d="M 872 458 C 920 480, 960 510, 1000 542" class="good-dash"/>
+  <!-- reject path -->
+  <path d="M 830 478 C 800 514, 758 542, 710 560" class="reject"/>
+  <path d="M 830 478 C 800 514, 758 542, 710 560" class="reject-dash"/>
+
+  <!-- bins -->
+  <g>
+    <path d="M 948 512 H 1056 L 1042 610 H 962 Z" fill="#1f5340" fill-opacity=".08" stroke="#1f5340" stroke-width="2"/>
+    <text x="1002" y="570" text-anchor="middle" class="lbl-g">GOOD</text>
+    <path d="M 660 532 H 774 L 760 620 H 674 Z" fill="#b23a32" fill-opacity=".07" stroke="#b23a32" stroke-width="2"/>
+    <text x="717" y="586" text-anchor="middle" class="lbl-r">REJECT</text>
+  </g>
+
+  <!-- feed arrow / notes -->
+  <path d="M 330 660 H 470" class="thin"/>
+  <text x="330" y="692" class="lbl-m">FEED → SCAN → GATE → GOOD / REJECT</text>
+  <text x="330" y="574" class="lbl-m">CHUTE</text>
+  <path d="M 372 556 C 392 514, 420 474, 452 440" class="thin" stroke-dasharray="3 6"/>
+
+  <text x="1316" y="714" text-anchor="end" class="lbl-m">DRAFT PLATE · SIMULATION EXISTS SEPARATELY</text>
+  <text x="84" y="714" class="lbl-m">PORTLAND STONE · SLATE · RACING GREEN · SIGNAL RED</text>
+</svg>

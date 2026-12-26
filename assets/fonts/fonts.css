@@ -1,0 +1,11 @@
+/* Self-hosted, OFL-licensed fonts — no network needed. */
+@font-face{font-family:"Cormorant Garamond";src:url("cormorant-garamond-500-normal-2.woff2") format("woff2");font-weight:500 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("cormorant-garamond-500-italic-0.woff2") format("woff2");font-weight:500 700;font-style:italic;font-display:swap}
+@font-face{font-family:"Newsreader";src:url("newsreader-400-normal-8.woff2") format("woff2");font-weight:400 500;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url("newsreader-400-italic-6.woff2") format("woff2");font-weight:400 500;font-style:italic;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url("source-sans-3-400-normal-10.woff2") format("woff2");font-weight:400 600;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("ibm-plex-mono-400-normal-4.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("ibm-plex-mono-500-normal-5.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif Devanagari";src:url("accent-devanagari.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Naskh Arabic";src:url("accent-arabic.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Serif Ethiopic";src:url("accent-ethiopic.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-labelledby="title desc">
+  <title id="title">Sorting gate: SG90 pivot, good chute and reject branch</title>
+  <desc id="desc">An editorial plate on Portland stone paper showing a close-up of the SG90 sorting gate. A pivot arm branches a capsule path between the good chute in racing green and the reject branch in signal red.</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1b1f1e" stroke-opacity=".07" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5f2eb"/>
+      <stop offset=".58" stop-color="#eeece5"/>
+      <stop offset="1" stop-color="#e1ddd3"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#stone)"/>
+  <rect width="1200" height="900" fill="url(#grid)"/>
+  <rect x="40" y="40" width="1120" height="820" fill="none" stroke="#1b1f1e" stroke-opacity=".26" stroke-width="1.5"/>
+
+  <style>
+    .k { font-family: Consolas, 'Courier New', monospace; font-size: 12.5px; letter-spacing: 4px; fill: #6e716a; }
+    .h { font-family: Georgia, 'Times New Roman', serif; font-size: 44px; fill: #1b1f1e; letter-spacing: -0.8px; }
+    .i { font-family: Georgia, 'Times New Roman', serif; font-style: italic; fill: #1f5340; }
+    .lbl { font-family: Consolas, 'Courier New', monospace; font-size: 12px; letter-spacing: 1.6px; fill: #1b1f1e; }
+    .lbl-m { font-family: Consolas, 'Courier New', monospace; font-size: 10.5px; letter-spacing: 1.2px; fill: #74776f; }
+    .lbl-g { font-family: Consolas, 'Courier New', monospace; font-size: 12px; letter-spacing: 1.6px; fill: #1f5340; }
+    .lbl-r { font-family: Consolas, 'Courier New', monospace; font-size: 12px; letter-spacing: 1.6px; fill: #b23a32; }
+    .chute { fill: none; stroke: #1b1f1e; stroke-width: 22; stroke-linecap: round; }
+    .chute-in { fill: none; stroke: #f6f2ea; stroke-width: 15; stroke-linecap: round; }
+    .chute-dash { fill: none; stroke: #1b1f1e; stroke-opacity: .55; stroke-width: 1.8; stroke-dasharray: 3 10; stroke-linecap: round; }
+    .good { fill: none; stroke: #1f5340; stroke-width: 3.4; stroke-linecap: round; }
+    .good-dash { fill: none; stroke: #1f5340; stroke-width: 2; stroke-dasharray: 6 9; stroke-linecap: round; }
+    .reject { fill: none; stroke: #b23a32; stroke-width: 3.4; stroke-linecap: round; }
+    .reject-dash { fill: none; stroke: #b23a32; stroke-width: 2; stroke-dasharray: 6 9; stroke-linecap: round; }
+    .outline { fill: none; stroke: #1b1f1e; stroke-width: 2.2; stroke-linejoin: round; }
+    .thin { fill: none; stroke: #1b1f1e; stroke-width: 1.2; stroke-opacity: .5; }
+    .dash { fill: none; stroke: #6e716a; stroke-width: 1.1; stroke-dasharray: 3 7; }
+  </style>
+
+  <text x="80" y="102" class="k">GALLERY 03 · SORTING GATE</text>
+  <text x="78" y="162" class="h">One pivot, <tspan class="i">two futures.</tspan></text>
+  <text x="80" y="194" class="lbl-m">SG90 GATE CLOSE-UP · SCHEMATIC · NOT TO SCALE</text>
+
+  <!-- incoming chute -->
+  <path d="M 150 362 C 240 362, 300 366, 430 388" class="chute"/>
+  <path d="M 150 362 C 240 362, 300 366, 430 388" class="chute-in"/>
+  <path d="M 150 362 C 240 362, 300 366, 430 388" class="chute-dash"/>
+  <text x="160" y="322" class="lbl">FROM SCAN ZONE</text>
+  <text x="160" y="340" class="lbl-m">SIZE 00 CAPSULE</text>
+  <path d="M 232 424 C 268 412, 320 398, 366 386" class="thin" stroke-dasharray="3 7"/>
+
+  <!-- capsule at pivot -->
+  <g transform="translate(452 390)">
+    <rect x="-30" y="-12" width="60" height="24" rx="12" fill="#f6f1e6" stroke="#1b1f1e" stroke-width="2.4"/>
+    <path d="M 0 -11 V 11" stroke="#1b1f1e" stroke-opacity=".35"/>
+  </g>
+
+  <!-- good path -->
+  <path d="M 486 390 C 600 400, 690 470, 760 588" class="good"/>
+  <path d="M 486 390 C 600 400, 690 470, 760 588" class="good-dash"/>
+  <!-- reject branch -->
+  <path d="M 486 390 C 520 480, 540 560, 540 646" class="reject"/>
+  <path d="M 486 390 C 520 480, 540 560, 540 646" class="reject-dash"/>
+
+  <!-- gate arm -->
+  <g>
+    <circle cx="500" cy="394" r="19" fill="#f6f1e6" stroke="#1b1f1e" stroke-width="3"/>
+    <circle cx="500" cy="394" r="6" fill="#b23a32"/>
+    <path d="M 500 394 L 590 280" stroke="#1b1f1e" stroke-width="10" stroke-linecap="round"/>
+    <path d="M 500 394 L 590 280" stroke="#f0b97e" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 568 348 A 96 96 0 0 1 642 400" fill="none" stroke="#1f5340" stroke-width="1.5" stroke-dasharray="3 7"/>
+    <path d="M 642 400 L 634 388 L 648 382 Z" fill="#1f5340"/>
+    <text x="648" y="424" class="lbl-g">SWEEP</text>
+  </g>
+
+  <!-- servo block -->
+  <g>
+    <rect x="738" y="278" width="180" height="82" rx="8" fill="#f4eee2" stroke="#1b1f1e" stroke-width="2.2"/>
+    <path d="M 756 302 H 838 M 756 316 H 892 M 756 330 H 822" stroke="#1b1f1e" stroke-opacity=".4"/>
+    <text x="946" y="310" class="lbl">SG90 GATE SERVO</text>
+    <text x="946" y="328" class="lbl-m">PIVOT · 45 deg · DRAFT</text>
+    <path d="M 738 330 C 660 330, 620 340, 590 280" class="dash"/>
+  </g>
+
+  <!-- good bin -->
+  <g>
+    <path d="M 690 596 H 850 L 826 760 H 736 Z" fill="#1f5340" fill-opacity=".08" stroke="#1f5340" stroke-width="2.2"/>
+    <text x="770" y="682" text-anchor="middle" class="lbl-g">GOOD</text>
+    <text x="770" y="702" text-anchor="middle" class="lbl-m">CONTINUE</text>
+    <path d="M 760 588 L 760 596" stroke="#1f5340" stroke-width="3"/>
+  </g>
+
+  <!-- reject bin -->
+  <g>
+    <path d="M 420 676 H 600 L 580 760 H 440 Z" fill="#b23a32" fill-opacity=".07" stroke="#b23a32" stroke-width="2.2"/>
+    <text x="504" y="724" text-anchor="middle" class="lbl-r">REJECT</text>
+    <text x="504" y="744" text-anchor="middle" class="lbl-m">DIVERTED</text>
+    <path d="M 540 646 L 540 676" stroke="#b23a32" stroke-width="3"/>
+  </g>
+
+  <path d="M 96 786 H 356" class="thin"/>
+  <text x="96" y="812" class="lbl-m">GATE OPEN → REJECT BRANCH · GATE CLOSED → GOOD CHUTE</text>
+  <text x="1120" y="812" text-anchor="end" class="lbl-m">CONCEPT DIAGRAM · NOT LAB DATA</text>
+  <text x="1120" y="846" text-anchor="end" class="lbl-m">PLATE 04 · SG90 / UNIT 4004</text>
+</svg>

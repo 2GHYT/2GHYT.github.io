@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 788" width="1400" height="788" role="img" aria-labelledby="title desc">
+  <title id="title">Sensing, logic and indication: an Arduino proximity signal plate</title>
+  <desc id="desc">An editorial drafting plate on sandstone paper showing an Arduino-style board, an ultrasonic sensor, and a red, amber and green signal stack connected by deep indigo signal lines.</desc>
+  <defs>
+    <pattern id="grid" width="45" height="45" patternUnits="userSpaceOnUse">
+      <path d="M 45 0 L 0 0 0 45" fill="none" stroke="#1f2330" stroke-opacity=".07" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="sand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4ebd9"/>
+      <stop offset=".6" stop-color="#efe5d2"/>
+      <stop offset="1" stop-color="#e6d8c1"/>
+    </linearGradient>
+    <radialGradient id="dial" cx=".78" cy=".2" r=".62">
+      <stop offset="0" stop-color="#c48c2e" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#c48c2e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1400" height="788" fill="url(#sand)"/>
+  <rect width="1400" height="788" fill="url(#grid)"/>
+  <rect width="1400" height="788" fill="url(#dial)"/>
+
+  <g fill="none" stroke="#2f418f" stroke-opacity=".2">
+    <circle cx="1080" cy="118" r="150"/>
+    <circle cx="1080" cy="118" r="186" stroke="#c48c2e" stroke-opacity=".28"/>
+    <circle cx="1080" cy="118" r="222" stroke-dasharray="3 9"/>
+    <path d="M 862 118 H 1300 M 1080 0 V 320" stroke-dasharray="3 9"/>
+  </g>
+
+  <rect x="42" y="42" width="1316" height="704" fill="none" stroke="#1f2330" stroke-opacity=".26" stroke-width="1.5"/>
+  <path d="M42 86 H84 M42 42 V86 M1358 86 H1316 M1358 42 V86" stroke="#2f418f" stroke-width="2"/>
+
+  <style>
+    .k { font-family: Consolas, 'Courier New', monospace; font-size: 13px; letter-spacing: 4px; fill: #625b54; }
+    .h { font-family: Georgia, 'Times New Roman', serif; font-size: 46px; fill: #1f2330; letter-spacing: -1px; }
+    .i { font-family: Georgia, 'Times New Roman', serif; font-style: italic; fill: #2f418f; }
+    .sub { font-family: Consolas, 'Courier New', monospace; font-size: 13px; letter-spacing: 2px; fill: #736857; }
+    .lbl { font-family: Consolas, 'Courier New', monospace; font-size: 13px; letter-spacing: 1.5px; fill: #1f2330; }
+    .lbl-m { font-family: Consolas, 'Courier New', monospace; font-size: 11px; letter-spacing: 1px; fill: #6f675e; }
+    .wire { fill: none; stroke: #2f418f; stroke-width: 2.4; stroke-linecap: round; }
+    .wire-d { fill: none; stroke: #c48c2e; stroke-width: 2.4; stroke-dasharray: 5 7; stroke-linecap: round; }
+    .box { fill: #f8f2e5; stroke: #1f2330; stroke-width: 2; }
+    .board { fill: #213250; stroke: #1f2330; stroke-width: 2; }
+  </style>
+
+  <text x="86" y="114" class="k">PLATE 02 · EMBEDDED / ARDUINO / C++</text>
+  <text x="84" y="182" class="h">Sensing, logic, <tspan class="i">indication.</tspan></text>
+  <text x="86" y="220" class="sub">DISTANCE IN → DECISION → THREE-ASPECT SIGNAL OUT</text>
+
+  <!-- Arduino board -->
+  <g transform="translate(114 352)">
+    <rect x="0" y="0" width="300" height="214" rx="18" class="board"/>
+    <rect x="18" y="18" width="264" height="178" rx="10" fill="none" stroke="#a8b4ff" stroke-opacity=".34"/>
+    <rect x="-22" y="52" width="26" height="54" rx="4" fill="#c9c0ae" stroke="#1f2330" stroke-width="2"/>
+    <rect x="286" y="58" width="40" height="40" rx="6" fill="#c9c0ae" stroke="#1f2330" stroke-width="2"/>
+    <rect x="40" y="52" width="122" height="38" rx="5" fill="#1a2740" stroke="#a8b4ff" stroke-opacity=".45"/>
+    <text x="101" y="76" text-anchor="middle" font-family="Consolas, monospace" font-size="11" letter-spacing="1.5" fill="#d9d2bf">UNO · R3</text>
+    <g fill="#c48c2e">
+      <circle cx="54" cy="126" r="4"/><circle cx="74" cy="126" r="4"/><circle cx="94" cy="126" r="4"/>
+      <circle cx="134" cy="126" r="4"/><circle cx="154" cy="126" r="4"/><circle cx="174" cy="126" r="4"/>
+      <circle cx="214" cy="126" r="4"/><circle cx="234" cy="126" r="4"/><circle cx="254" cy="126" r="4"/>
+      <circle cx="54" cy="160" r="4"/><circle cx="74" cy="160" r="4"/><circle cx="94" cy="160" r="4"/>
+    </g>
+    <text x="40" y="196" font-family="Consolas, monospace" font-size="11" letter-spacing="1.5" fill="#f2ebdb">CONTROLLER</text>
+    <text x="40" y="34" font-family="Consolas, monospace" font-size="10" letter-spacing="0.4" fill="#a8b4ff">5 V · GND · D5 · D6 · D7 · D9 · D10</text>
+  </g>
+
+  <!-- Ultrasonic sensor -->
+  <g transform="translate(632 246)">
+    <rect x="0" y="0" width="158" height="92" rx="8" class="box"/>
+    <circle cx="40" cy="46" r="24" fill="#e7dcc7" stroke="#2f418f" stroke-width="2"/>
+    <circle cx="40" cy="46" r="11" fill="none" stroke="#2f418f" stroke-opacity=".6"/>
+    <circle cx="112" cy="46" r="24" fill="#e7dcc7" stroke="#2f418f" stroke-width="2"/>
+    <circle cx="112" cy="46" r="11" fill="none" stroke="#2f418f" stroke-opacity=".6"/>
+    <text x="80" y="112" text-anchor="middle" class="lbl">HC-SR04 · EXAMPLE</text>
+    <text x="80" y="-16" text-anchor="middle" class="lbl-m">ULTRASONIC DISTANCE · cm</text>
+    <path d="M 190 46 C 250 46, 250 46, 300 46" class="wire-d"/>
+    <path d="M 64 -32 C 80 -68, 80 -68, 104 -88" class="wire"/>
+    <text x="118" y="-92" class="lbl-m">TRIG 9 · ECHO 10</text>
+  </g>
+
+  <!-- Signal stack -->
+  <g transform="translate(978 228)">
+    <rect x="0" y="0" width="118" height="292" rx="52" fill="#1f2330"/>
+    <circle cx="59" cy="64" r="35" fill="#b23a32"/>
+    <circle cx="59" cy="64" r="41" fill="none" stroke="#b23a32" stroke-opacity=".35"/>
+    <circle cx="59" cy="146" r="35" fill="#c48c2e"/>
+    <circle cx="59" cy="146" r="41" fill="none" stroke="#c48c2e" stroke-opacity=".35"/>
+    <circle cx="59" cy="228" r="35" fill="#2f418f"/>
+    <circle cx="59" cy="228" r="41" fill="none" stroke="#a8b4ff" stroke-opacity=".4"/>
+    <text x="154" y="68" class="lbl">STOP</text>
+    <text x="154" y="88" class="lbl-m">D5 · RED</text>
+    <text x="154" y="150" class="lbl">CAUTION</text>
+    <text x="154" y="170" class="lbl-m">D6 · AMBER</text>
+    <text x="154" y="232" class="lbl">GO</text>
+    <text x="154" y="252" class="lbl-m">D7 · GREEN</text>
+  </g>
+
+  <!-- Signal routing -->
+  <path d="M 358 474 C 430 474, 436 474, 508 474 S 620 474, 686 422" class="wire"/>
+  <path d="M 790 474 C 850 474, 872 474, 920 474 S 960 402, 1020 366" class="wire-d"/>
+  <path d="M 1020 392 L 1040 378 L 1024 360" class="wire-d"/>
+  <circle cx="358" cy="474" r="5" fill="#c48c2e"/>
+  <circle cx="790" cy="474" r="5" fill="#c48c2e"/>
+  <text x="540" y="512" class="lbl-m">DISTANCE → STATE → LEDS</text>
+
+  <path d="M 84 690 H 300" stroke="#1f2330" stroke-opacity=".3"/>
+  <text x="84" y="716" class="lbl-m">PLATE 02 · SENSING / LOGIC / SIGNAL</text>
+  <text x="1316" y="716" text-anchor="end" class="lbl-m">PIN MAP &amp; THRESHOLDS ARE DRAFT · METRIC UNITS</text>
+</svg>

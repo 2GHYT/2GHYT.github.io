@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 788" width="1400" height="788" role="img" aria-labelledby="title desc">
+  <title id="title">Self-balancing cup-carrier: systems concept plate</title>
+  <desc id="desc">A warm limestone drafting plate with a side-elevation concept sketch of a two-wheel self-balancing cup-carrier. Slate and bronze lines show the chassis, wheels, cup cradle, sensor mast and controller block, with a dimension line marked TBD millimetres.</desc>
+  <defs>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M 44 0 L 0 0 0 44" fill="none" stroke="#23262a" stroke-opacity=".07" stroke-width="1"/>
+    </pattern>
+    <pattern id="lattice" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M23 2 L44 23 L23 44 L2 23 Z M23 15 L31 23 L23 31 L15 23 Z" fill="none" stroke="#966634" stroke-opacity=".22" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5efe4"/>
+      <stop offset=".6" stop-color="#f0e9dd"/>
+      <stop offset="1" stop-color="#e6dccd"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".82" cy=".16" r=".6">
+      <stop offset="0" stop-color="#966634" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#966634" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1400" height="788" fill="url(#stone)"/>
+  <rect width="1400" height="788" fill="url(#grid)"/>
+  <rect width="1400" height="788" fill="url(#sun)"/>
+  <rect x="1070" y="44" width="280" height="300" fill="url(#lattice)" opacity=".9"/>
+  <rect x="42" y="42" width="1316" height="704" fill="none" stroke="#23262a" stroke-opacity=".26" stroke-width="1.5"/>
+
+  <style>
+    .k { font-family: Consolas, 'Courier New', monospace; font-size: 13px; letter-spacing: 4px; fill: #7c6a55; }
+    .h { font-family: Georgia, 'Times New Roman', serif; font-size: 46px; fill: #23262a; letter-spacing: -1px; }
+    .i { font-family: Georgia, 'Times New Roman', serif; font-style: italic; fill: #7a5226; }
+    .sub { font-family: Consolas, 'Courier New', monospace; font-size: 13px; letter-spacing: 2px; fill: #716553; }
+    .lbl { font-family: Consolas, 'Courier New', monospace; font-size: 13px; letter-spacing: 1.5px; fill: #23262a; }
+    .lbl-m { font-family: Consolas, 'Courier New', monospace; font-size: 11px; letter-spacing: 1.2px; fill: #6f6558; }
+    .lbl-b { font-family: Consolas, 'Courier New', monospace; font-size: 12px; letter-spacing: 1.5px; fill: #7a5226; }
+    .sketch { fill: none; stroke: #1c272e; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .sketch-thin { fill: none; stroke: #1c272e; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .bronze { fill: none; stroke: #966634; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .dash { fill: none; stroke: #966634; stroke-width: 1.4; stroke-dasharray: 5 8; stroke-linecap: round; }
+    .dim { fill: none; stroke: #7a5226; stroke-width: 1.2; stroke-linecap: round; }
+  </style>
+
+  <text x="86" y="104" class="k">PLATE 03 · SYSTEMS / CAD / MECHATRONICS</text>
+  <text x="84" y="172" class="h">Keep the cup level. <tspan class="i">Earn the motion.</tspan></text>
+  <text x="86" y="210" class="sub">SELF-BALANCING CUP-CARRIER · CONCEPT ELEVATION</text>
+
+  <!-- ground and shadow -->
+  <ellipse cx="700" cy="610" rx="330" ry="20" fill="#1c272e" opacity=".08"/>
+  <path d="M 330 606 H 1070" class="sketch-thin" stroke-opacity=".35"/>
+
+  <!-- wheels -->
+  <g>
+    <circle cx="486" cy="544" r="80" fill="#f7f2e8" stroke="#1c272e" stroke-width="3"/>
+    <circle cx="486" cy="544" r="58" fill="none" stroke="#1c272e" stroke-width="1.4" stroke-opacity=".5"/>
+    <circle cx="486" cy="544" r="10" fill="#966634"/>
+    <path d="M 486 464 V 500 M 486 588 V 624 M 406 544 H 442 M 530 544 H 566" class="sketch-thin" stroke-opacity=".45"/>
+    <circle cx="912" cy="544" r="80" fill="#f7f2e8" stroke="#1c272e" stroke-width="3"/>
+    <circle cx="912" cy="544" r="58" fill="none" stroke="#1c272e" stroke-width="1.4" stroke-opacity=".5"/>
+    <circle cx="912" cy="544" r="10" fill="#966634"/>
+    <path d="M 912 464 V 500 M 912 588 V 624 M 832 544 H 868 M 956 544 H 992" class="sketch-thin" stroke-opacity=".45"/>
+  </g>
+
+  <!-- chassis and axle -->
+  <path d="M 486 544 L 912 544" class="sketch"/>
+  <path d="M 470 468 H 930 L 966 506 H 434 Z" fill="#e8ddcb" stroke="#1c272e" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 512 468 V 438 H 886 V 468" class="sketch"/>
+  <circle cx="486" cy="544" r="14" fill="#f7f2e8" stroke="#1c272e" stroke-width="2.4"/>
+  <circle cx="912" cy="544" r="14" fill="#f7f2e8" stroke="#1c272e" stroke-width="2.4"/>
+
+  <!-- mast & sensor head -->
+  <path d="M 722 438 V 314" class="sketch"/>
+  <rect x="690" y="278" width="64" height="40" rx="8" fill="#1c272e"/>
+  <circle cx="712" cy="298" r="7" fill="#f0b97e"/>
+  <circle cx="732" cy="298" r="7" fill="#f0b97e"/>
+  <text x="770" y="296" class="lbl-b">IMU / SENSOR HEAD</text>
+  <text x="770" y="314" class="lbl-m">TILT · ANGLE</text>
+  <path d="M 754 438 C 762 438, 762 438, 770 438" class="dash"/>
+
+  <!-- cup and cradle -->
+  <path d="M 604 438 L 628 340 H 728 L 752 438 Z" fill="#f4eee2" stroke="#1c272e" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 620 378 H 736" class="sketch-thin" stroke-opacity=".45"/>
+  <ellipse cx="678" cy="340" rx="50" ry="13" fill="#fbf7ef" stroke="#1c272e" stroke-width="3"/>
+  <path d="M 650 360 C 650 330, 706 330, 706 360" class="bronze"/>
+  <text x="778" y="354" class="lbl">CUP + CRADLE</text>
+  <text x="778" y="372" class="lbl-m">PAYLOAD TARGET · TBD g</text>
+  <path d="M 752 370 L 770 372" class="dim"/>
+
+  <!-- controller block -->
+  <rect x="834" y="382" width="104" height="58" rx="8" fill="#f4eee2" stroke="#1c272e" stroke-width="2.4"/>
+  <path d="M 848 398 H 900 M 848 410 H 922 M 848 422 H 884" class="sketch-thin" stroke-opacity=".45"/>
+  <text x="956" y="406" class="lbl">CONTROLLER</text>
+  <text x="956" y="424" class="lbl-m">LOOP TARGET · TBD ms</text>
+
+  <!-- dimension line -->
+  <g>
+    <path d="M 434 660 H 966" class="dim"/>
+    <path d="M 434 650 V 670 M 966 650 V 670" class="dim"/>
+    <path d="M 434 660 L 448 654 L 448 666 Z M 966 660 L 952 654 L 952 666 Z" fill="#7a5226"/>
+    <text x="700" y="692" text-anchor="middle" class="lbl-m">FOOTPRINT / WHEELBASE · TBD mm</text>
+  </g>
+
+  <!-- callouts -->
+  <path d="M 450 498 C 420 478, 390 476, 362 462" class="dash"/>
+  <text x="218" y="456" class="lbl">DIFFERENTIAL DRIVE</text>
+  <text x="218" y="474" class="lbl-m">2 WHEELS · NO STEERING</text>
+
+  <path d="M 1062 586 C 1088 600, 1104 628, 1112 652" class="dash"/>
+  <text x="1130" y="658" class="lbl-b">NEXT: FREECAD → .GLB</text>
+  <text x="1130" y="676" class="lbl-m">LAZY VIEWER SLOT</text>
+
+  <text x="86" y="716" class="lbl-m">CONCEPT SKETCH ONLY · DIMENSIONS &amp; MASSES MARKED TBD · mm / g / deg</text>
+  <text x="1316" y="716" text-anchor="end" class="lbl-m">PLATE 03</text>
+</svg>
