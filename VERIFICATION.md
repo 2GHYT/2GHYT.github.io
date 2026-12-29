@@ -130,4 +130,43 @@ No test was deleted or weakened to make the suite pass; the single skip is the i
 
 ## Deployment verification
 
-<!--DEPLOY-->
+**Status: deployed and live-verified.** Core site commit **`d171ab9`** (“Round 3–4: fold CV and projects into country pages, quiet YouTube score and a globe-first cloud-zoom entry”) was pushed to `origin/main` at 2026-12-29 ~14:42 UTC. GitHub Pages serves the site from `main` (no CI workflow in the repo). This documentation update is a separate commit; the deployed site code is `d171ab9`.
+
+### Deployment detected
+
+Polled `https://2ghyt.github.io/?cb=<timestamp>` headlessly every 5 s. The new build was detected on attempt 10 (≈50 s after push): HTTP 200, 37,408 bytes, containing `class="entry"`, `data-entry-zoom` and the five-shore markup, with no old `data-overture` hooks. Live check timestamp: 2026-12-29T14:43:13Z.
+
+### Live HTTP checks
+
+| Check | Result |
+| --- | --- |
+| Six pages: `/index.html`, `/worlds/burundi.html`, `/worlds/india.html`, `/worlds/dubai.html`, `/worlds/ethiopia.html`, `/worlds/london.html` | **all 200**, correct titles; each page’s key markers present (entry + zoom overlay; Burundi `G_MzoSPMi08` + Poyo Niko + CV + Nyanza-Lac; India `35npVaFGHMY` + Divine Rhythms Ai3 + pinout; UAE `gvrbMN6aifM` + Vagrant Verse Licensing; Ethiopia `CaBHVdhZ9ng` + Derash Commission Agent; UK `9ZKb3DyOICI` + NOAVRATONE + Unit 4004) |
+| Removed legacy URLs: `/about-burundi.html`, `/projects/india-chapter.html`, `/projects/london-chapter.html`, `/js/app.js`, `/css/base.css` | **all 404** (removed from the deployment) |
+| Media: 5 MP3s, 6 MP4s | **all 206 Partial Content** with correct MIME types and full byte totals: `iwacu.mp3` 1,921,473 B; `india-classical.mp3` 1,601,813 B; `uae-oud.mp3` 1,921,583 B; `ethiopia-beset.mp3` 1,441,624 B; `uk-countryside.mp3` 1,441,658 B; `burundi-hero.mp4` 3,941,945 B; `india-hero.mp4` 3,306,477 B; `dubai-hero.mp4` 2,666,334 B; `ethiopia-coffee.mp4` 1,368,188 B; `india-hawa.mp4` 2,200,073 B; `london-waves.mp4` 3,166,015 B |
+| Code/data: `map.js` 115,130 B; `earth-textures.js` 842,091 B; `odyssey.js` 68,351 B; `music.js` 13,520 B; `portfolio.js` 4,302 B; `entry.css` 20,493 B; `portfolio.css` 31,480 B; `world-data.js` 56,168 B; `tracks.js` 5,082 B | **all 206 Partial Content**, correct content types and byte totals |
+| Images sampled: `preview/entry-globe.jpg` 104,911 B; `worlds/india-delhi-hero.webp` 223,798 B | **both 206**, correct image MIME types |
+
+GitHub Pages answered Range requests correctly for every media sample (needed for `<audio>` seeking/looping and video playback).
+
+### Live headless journey — desktop 1440×900 and mobile 390×844
+
+Run with installed Edge headless against `https://2ghyt.github.io/index.html?cb=…` (same build as above). No local server was involved.
+
+| Step | Desktop | Mobile |
+| --- | --- | --- |
+| Entry load | WebGL renderer; zoom range `[0.7, 5]`; stage 558×558 at x=441; dock bottom 871 < 900; no horizontal overflow; 5 shores in order Burundi, India, UAE, Ethiopia, UK; **0** old opening hooks | WebGL; zoom range `[0.7, 4.2]`; stage 328×328 at x=31; dock bottom **832 < 844**; no horizontal overflow; same five shores in order; **0** old hooks |
+| Click/tap **India** | Zoom sequence completes; portal opens at `https://2ghyt.github.io/worlds/india.html`; iframe `h1` “Signals that read the room.”; hero photo `india-delhi-hero.webp`; score playing, theme `india`, volume **0.26**; hero video playing | Same portal URL and `h1`; same hero photo; score playing, theme `india`, volume **0.26**; hero video **paused** by design on phones (poster shown) |
+| Browser Back | Returns to entry (`portalOpen: false`), URL back to `/index.html?cb=…`, globe zoom **1**, `h1` “The Moonlit Route.” | Same: portal closed, globe zoom **1**, entry `h1` restored |
+| Errors | **0** page errors, **0** console errors, **0** HTTP responses ≥400, **0** failed requests | **0** page errors, **0** console errors, **0** HTTP responses ≥400, **0** failed requests |
+
+Screenshots from the live run: `.local/live-desktop-entry.png`, `.local/live-desktop-portal.png`, `.local/live-mobile-entry.png`, `.local/live-mobile-portal.png` (local review artifacts, not committed). The live entry visually matches the committed previews: 4K Earth with clouds, glowing story highlights, five numbered pins, the one-row dock and the “sound starts on first touch” hint.
+
+**Live caveats.** As in the local suite, Playwright’s browser is allowed to autoplay audio; in the live run clicking the shore started/continued the score (volume 0.26, theme India). A normal cold visit still relies on the first touch/hint or the one-tap nudge if the browser blocks autoplay. The live smoke exercised the entry → India portal → Back journey on both viewports, not every page interaction (the full 43-test suite ran locally against the identical commit contents); live media/audio were checked for delivery and state, not re-auditioned by ear.
+
+### Final status
+
+- Core deployment: commit `d171ab9`, live at <https://2ghyt.github.io/>, new build detected and smoke-tested as above.
+- Static contracts after documentation finalization: **15 / 15 passed** (`node _pipeline/tests/static-checks.mjs`, re-run immediately before the docs commit).
+- Local Playwright: **43 passed, 1 skipped, 0 failed** (44 registered; results.json timestamp 14:34:48–14:40:32 UTC).
+- No open blockers. Remaining limits are those listed above (YouTube rights, no Google tiles, dead legacy functions left in place, browser coverage, draft CV placeholders, concepts not measured products).
+
