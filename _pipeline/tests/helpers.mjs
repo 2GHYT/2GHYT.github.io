@@ -23,16 +23,18 @@ export function assertClean(errors) {
   expect(errors, "Browser errors:\n" + errors.join("\n")).toEqual([]);
 }
 
-export async function waitMapReady(page) {
-  await expect(page.locator("[data-map-stage]")).toHaveAttribute("data-map-ready", "true", { timeout: 15000 });
-  await expect(page.locator("[data-odyssey]")).toHaveClass(/is-entered/);
-  await page.waitForTimeout(550);
+/** Wait until the globe entry is ready and its arrival animation has settled. */
+export async function waitEntryReady(page) {
+  await expect(page.locator("[data-map-stage]")).toHaveAttribute("data-map-ready", "true", { timeout: 20000 });
+  await expect(page.locator(".entry")).toBeVisible();
+  await expect(page.locator("[data-globe-pin]")).toHaveCount(5);
+  await page.waitForTimeout(1700);
 }
 
-/** Deterministic home at ?intro=0 with auto-rotation paused. */
-export async function gotoHomeReady(page) {
-  await page.goto("/index.html?intro=0", { waitUntil: "load" });
-  await waitMapReady(page);
+/** Entry with auto-rotation paused for deterministic interaction tests. */
+export async function gotoEntry(page) {
+  await page.goto("/index.html", { waitUntil: "load" });
+  await waitEntryReady(page);
   await page.evaluate(() => {
     const m = window.AtlasMap && window.AtlasMap._instance;
     if (m && m.setAutoRotate) m.setAutoRotate(false);
@@ -40,72 +42,85 @@ export async function gotoHomeReady(page) {
   await page.waitForTimeout(180);
 }
 
-/** Home without pausing the globe (for auto-rotation checks). */
-export async function gotoHomeLive(page) {
-  await page.goto("/index.html?intro=0", { waitUntil: "load" });
-  await waitMapReady(page);
+/** Entry with auto-rotation live (for rotation checks). */
+export async function gotoEntryLive(page) {
+  await page.goto("/index.html", { waitUntil: "load" });
+  await waitEntryReady(page);
 }
 
-export async function noHorizontalOverflow(page) {
-  const sizes = await page.evaluate(() => ({
-    scroll: document.documentElement.scrollWidth,
-    client: document.documentElement.clientWidth
-  }));
-  expect(sizes.scroll, "horizontal overflow: scrollWidth " + sizes.scroll + " > clientWidth " + sizes.client).toBeLessThanOrEqual(sizes.client + 1);
-  return sizes;
+export async function gotoWorld(page, id) {
+  await page.goto("/worlds/" + id + ".html", { waitUntil: "load" });
+  await expect(page.locator("body")).toHaveAttribute("data-world", id);
+  await expect(page.locator("h1")).toBeVisible();
+  await page.waitForTimeout(600);
 }
 
-/** A single tap starts the always-on score if the browser blocked autoplay. */
-export async function ensureScore(page) {
+/** Start the always-on score with a harmless keypress (entry hides its nudge). */
+export async function ensureScore(page, mode = "world") {
   if (!(await page.evaluate(() => !!(window.MoonlitMusic && window.MoonlitMusic.getState().playing)))) {
-    const nudge = page.locator("[data-music-nudge]");
-    if (await nudge.isVisible().catch(() => false)) await nudge.click();
-    else await page.mouse.click(24, 420);
+    if (mode === "world") {
+      const nudge = page.locator("[data-music-nudge]");
+      if (await nudge.isVisible().catch(() => false)) await nudge.click();
+      else await page.keyboard.press("x");
+    } else {
+      await page.keyboard.press("x");
+    }
   }
   await expect.poll(() => page.evaluate(() => !!(window.MoonlitMusic && window.MoonlitMusic.getState().playing)), { timeout: 8000 }).toBe(true);
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(350);
 }
 
 export async function musicState(page) {
   return page.evaluate(() => {
     if (!window.MoonlitMusic) return null;
     const s = window.MoonlitMusic.getState();
-    return { theme: s.theme, playing: s.playing, blocked: s.blocked, currentTime: s.currentTime, duration: s.duration, embedded: !!s.embedded };
+    return { theme: s.theme, playing: s.playing, blocked: s.blocked, currentTime: s.currentTime, duration: s.duration, volume: s.volume, embedded: !!s.embedded };
   });
 }
 
-/** Click Cast from the home shore console and wait for the portal frame. */
-export async function castToWorld(page, id) {
-  await page.locator('[data-shore="' + id + '"]').click();
-  await expect(page.locator("[data-sel-name]")).not.toBeEmpty();
-  await page.locator("[data-cast]").click();
-  await expect.poll(() => page.evaluate(() => window.Odyssey.getState().portalOpen), { timeout: 15000 }).toBe(true);
+export async function noHorizontalOverflow(page) {
+  const sizes = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+  expect(sizes.scroll, "horizontal overflow: " + sizes.scroll + " > " + sizes.client).toBeLessThanOrEqual(sizes.client + 1);
+  return sizes;
+}
+
+/** Click a shore / pin / start control and wait for the globe zoom + portal. */
+export async function zoomInto(page, id, via = "shore") {
+  if (via === "shore") await page.locator('[data-shore="' + id + '"]').click();
+  else await page.locator('[data-globe-pin="' + id + '"]').click();
+  await expect.poll(() => page.evaluate(() => window.Odyssey.getState().zooming || window.Odyssey.getState().portalOpen), { timeout: 6000 }).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.Odyssey.getState().portalOpen), { timeout: 16000 }).toBe(true);
   const frame = page.frameLocator("[data-world-frame]");
-  await expect(frame.locator("h1")).toBeVisible({ timeout: 15000 });
+  await expect(frame.locator("h1")).toBeVisible({ timeout: 16000 });
   await page.waitForTimeout(650);
   return frame;
 }
 
-export async function scrollAndSettle(page, selector, ms = 700) {
+export async function backToEntry(page) {
+  await page.evaluate(() => history.back());
+  await expect.poll(() => page.evaluate(() => window.Odyssey.getState().portalOpen), { timeout: 10000 }).toBe(false);
+  await expect(page.locator("[data-world-portal]")).toBeHidden();
+  await page.waitForTimeout(550);
+}
+
+export async function scrollAndSettle(page, selector, ms = 650) {
   await page.locator(selector).first().scrollIntoViewIfNeeded();
   await page.waitForTimeout(ms);
 }
 
+/** Reveal lazy content and load images without relying on screenshot scrolling. */
 export async function revealAll(page) {
-  // Trigger IntersectionObserver reveals in document order without relying on
-  // a full-page screenshot (which does not scroll). Inline auto behaviour
-  // avoids racing CSS smooth scrolling on mobile.
   await page.evaluate(async () => {
     const root = document.documentElement;
-    const previous = root.style.scrollBehavior;
+    const prev = root.style.scrollBehavior;
     root.style.scrollBehavior = "auto";
-    const els = Array.from(document.querySelectorAll("[data-reveal]"));
-    for (const el of els) {
+    for (const el of Array.from(document.querySelectorAll("[data-reveal]"))) {
       el.scrollIntoView({ block: "center", behavior: "instant" });
-      await new Promise((r) => setTimeout(r, 90));
+      el.classList.add("is-in");
+      await new Promise((r) => setTimeout(r, 55));
     }
     window.scrollTo({ top: 0, behavior: "instant" });
-    root.style.scrollBehavior = previous;
+    root.style.scrollBehavior = prev;
   });
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(320);
 }

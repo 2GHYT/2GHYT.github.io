@@ -2,32 +2,47 @@
    The Moonlit Route — 3D globe engine
    --------------------------------------------------------------------------
    Classic script. No modules, no build step, no runtime network requests.
-   Replaces the old flat circular atlas with a real orthographic WebGL globe:
+   Replaces the old flat circular atlas with a real orthographic WebGL globe.
+   Round 4 (v3.0.0): deep zoom 0.7–5.0× (4.2× compact), cursor-anchored wheel,
+   double-click/tap dive, Shift/right-drag + two-finger pan, cinematic
+   flyToRegion({zoom,pan,duration}), animated procedural clouds, 4096×2048
+   Blue Marble, stronger warm sun-side atmosphere.
 
-     • NASA Blue Marble day map, embedded as a data URL in earth-textures.js
-       (public domain; source + licence noted there and in the dev report).
-     • Per-pixel spherical lighting, ocean specular sheen, orange/gold limb
-       atmosphere and an outer halo — all in one full-screen fragment shader.
-     • Country borders, a subtle graticule, coastlines and story-country
-       fills are baked into an equirectangular overlay texture from
-       window.WORLD_ATLAS_DATA at init; per-country masks add an active/hover
-       glow without re-baking anything.
+     • NASA Blue Marble 2002 day map (4096×2048) + an original procedural cloud
+       map, embedded as data URLs in earth-textures.js — no runtime network.
+     • Per-pixel spherical lighting, ocean specular sheen, two drifting cloud
+       layers, orange/gold limb atmosphere and an outer sun-side halo — all in
+       one full-screen fragment shader.
+     • Country borders, a subtle graticule, coastlines and story-country fills
+       are baked into an equirectangular overlay texture from WORLD_ATLAS_DATA
+       at init; per-country masks add active/hover glow; the overlay gently
+       fades at deep zoom so high-resolution Earth detail leads.
      • A 2D overlay canvas (supplied as [data-map-overlay] or created) draws
        great-circle route threads and cartographic labels.
      • DOM story pins ([data-globe-pin]) are positioned over the globe each
        frame; direct country hit-testing uses inverse orthographic maths.
-     • Drag + inertia, wheel / pinch zoom, keyboard, focusRegion flight,
-       auto-rotation, reduced-motion rules, IntersectionObserver/visibility
-       pausing, and a Canvas-2D vector globe fallback when WebGL is absent.
+     • Drag + inertia, anchored wheel/pinch zoom, double-click/tap zoom,
+       Shift/right-drag + pinch pan, keyboard, focus/fly flights, auto-rotation
+       (speed tapers with zoom), reduced-motion rules, IntersectionObserver /
+       visibility pausing, and a Canvas-2D vector globe fallback.
 
    Public API (window.AtlasMap):
-     init(stage, {onHover,onCountryClick,onCamera,onReady,fitInsets,debug})
-       -> api
-     _instance, getState(), getStoryScreenPoint(id)
-   api: getStoryScreenPoint(id), focusRegion(id,duration?), flyToRegion,
+     init(stage, {onHover,onCountryClick,onCamera,onReady,onLayers,fitInsets,
+                  clouds, doubleClickZoom, debug}) -> api
+     _instance, version: "3.0.0-globe", getState(), getStoryScreenPoint(id)
+   api: getStoryScreenPoint(id), focusRegion(id, duration?, opts?),
+        flyToRegion(id, {zoom=3.8, duration=1700, pan, hold=3000}?),
         resetView(), zoomIn(), zoomOut(), setActiveRegion(id),
-        setAutoRotate(bool), setLayers({routes,labels,borders}), getState(),
-        getRenderCount(), getDataSummary(), getPerf(), destroy()
+        setAutoRotate(bool), setLayers({routes,labels,borders}),
+        setClouds(0..1|bool), stopMotion(), getState(), getRenderCount(),
+        getDataSummary(), getPerf(), destroy()
+
+   opts.zoom = absolute target zoom (getState().zoom, 0.7..5.0);
+   opts.pan  = {lon,lat} absolute centre OR {x,y} CSS-px offset where the pin
+               should land from stage centre; opts.hold = post-flight pause ms.
+   Pointer taps on countries are delayed 300ms so double-click/tap zoom can
+   never fire a stray onCountryClick (pins and keyboard Enter stay immediate;
+   pass doubleClickZoom:false to init for immediate clicks + no dblclick zoom).
 
    Integration contract (short):
      [data-map-stage] square, overflow visible; [data-map-canvas] 100%×100%;
@@ -38,7 +53,9 @@
      is-visible / is-hovered / is-active / is-selected / data-side). Centre
      the dot via .globe-pin__dot or CSS translate, never via transform.
      Style [data-globe-pin] hidden by default and reveal .is-visible.
-     Pins are not usable until the engine adds is-visible.
+     Pins are not usable until the engine adds is-visible. is-visible now
+     also requires the pin to be inside the stage (deep zoom hides off-stage
+     pins; getStoryScreenPoint().visible matches the same rule).
    ========================================================================== */
 
 (function () {
@@ -49,8 +66,23 @@
   var INIT_LON = 20;
   var INIT_LAT = 12;
   var INIT_ZOOM = 1;
-  var ZOOM_MIN = 0.8;
-  var AUTO_SPEED = 2.4;          // degrees per second — gentle
+  var ZOOM_MIN = 0.7;
+  var ZOOM_MAX_DESKTOP = 5.0;
+  var ZOOM_MAX_COMPACT = 4.2;
+  var ZOOM_STEP = 1.3;
+  var FLY_ZOOM = 3.8;
+  var FLY_DURATION = 1700;
+  var FLY_HOLD = 3000;
+  var DOUBLE_TAP_FACTOR = 2.1;
+  var DOUBLE_TAP_WINDOW = 300;   // ms between two taps to count as double
+  var TAP_CLICK_DELAY = 300;     // ms click disambiguation while double-click zoom is on
+  var DOUBLE_HOLD = 900;
+  var DAY_W = 4096;
+  var DAY_H = 2048;
+  var CLOUD_W = 2048;
+  var CLOUD_H = 1024;
+  var DEFAULT_CLOUD_LEVEL = 0.72;
+  var AUTO_SPEED = 2.4;          // degrees per second at zoom 1 — gentle
   var LAT_LIMIT = 74;
   var PIN_MIN_Z = 0.08;          // pins fade out just before the limb
   var COOLDOWN = 1500;           // ms pause after a user interaction
@@ -444,6 +476,10 @@
     var lastGlError = null;
     var textureSource = "procedural";
     var textureMeta = (window.EARTH_TEXTURES && window.EARTH_TEXTURES.meta) || null;
+    var cloudMeta = (window.EARTH_TEXTURES && window.EARTH_TEXTURES.cloudMeta) || null;
+    var cloudLevel = (typeof opts.clouds === "number" && isFinite(opts.clouds)) ? clamp(opts.clouds, 0, 1) : (opts.clouds === false ? 0 : DEFAULT_CLOUD_LEVEL);
+    var cloudAvailable = false;
+    var cloudSource = "none";
     var baseImagePending = false;
     var imageGeneration = 0;
     var resizeObserver = null;
@@ -467,7 +503,7 @@
 
     /* ---- sizing ------------------------------------------------------------ */
 
-    var cssW = 1, cssH = 1, dpr = 1, cx = 0.5, cy = 0.5, baseR = 1, zoomMax = 1.38;
+    var cssW = 1, cssH = 1, dpr = 1, cx = 0.5, cy = 0.5, baseR = 1, zoomMax = ZOOM_MAX_DESKTOP;
 
     function currentRadius() { return baseR * view.zoom; }
 
@@ -480,7 +516,7 @@
       cy = cssH / 2;
       var minDim = Math.min(cssW, cssH);
       baseR = minDim * (minDim < 420 ? 0.365 : 0.34);
-      zoomMax = Math.max(1.02, Math.min(1.38, (0.485 * minDim) / Math.max(1, baseR)));
+      zoomMax = minDim < 480 ? ZOOM_MAX_COMPACT : ZOOM_MAX_DESKTOP;
       view.zoom = clamp(view.zoom, ZOOM_MIN, zoomMax);
       var pw = Math.max(1, Math.round(cssW * dpr));
       var ph = Math.max(1, Math.round(cssH * dpr));
@@ -686,6 +722,8 @@
       "uniform vec3 uHoverA;",
       "uniform vec3 uHoverB;",
       "uniform float uOverlayOpacity;",
+      "uniform float uCloudAmount;",
+      "uniform sampler2D uClouds;",
       "uniform sampler2D uDay;",
       "uniform sampler2D uOverlay;",
       "uniform sampler2D uMaskA;",
@@ -722,12 +760,14 @@
       "",
       "  // Outer atmosphere: wide cool halo plus a tight warm limb glow.",
       "  float dOut = max(rr - 1.0, 0.0);",
-      "  float halo = exp(-dOut * 8.0) * 0.30 + exp(-dOut * 30.0) * 0.42;",
-      "  float breath = 1.0 + 0.05 * sin(uTime * 0.7);",
+      "  float halo = exp(-dOut * 6.8) * 0.33 + exp(-dOut * 26.0) * 0.48;",
+      "  float breath = 1.0 + 0.055 * sin(uTime * 0.7);",
       "  float aOut = clamp(halo * side * breath, 0.0, 1.0);",
-      "  vec3 rimMix = mix(vec3(0.30, 0.52, 1.0), uRimTint, clamp(exp(-dOut * 28.0), 0.0, 1.0));",
-      "  vec3 outsideCol = rimMix * (0.78 + 0.62 * exp(-dOut * 24.0));",
-      "  vec4 outside = vec4(outsideCol * aOut * 1.22, aOut);",
+      "  vec3 rimMix = mix(vec3(0.27, 0.49, 1.0), uRimTint, clamp(exp(-dOut * 25.0), 0.0, 1.0));",
+      "  vec3 outsideCol = rimMix * (0.80 + 0.68 * exp(-dOut * 22.0));",
+      "  float sunSide = smoothstep(-0.15, 0.95, dot(dir, normalize(vec2(-0.48, 0.58))));",
+      "  outsideCol += uRimTint * sunSide * exp(-dOut * 18.0) * 0.24;",
+      "  vec4 outside = vec4(outsideCol * aOut * 1.30, aOut);",
       "",
       "  // Inside the sphere (orthographic ray-sphere).",
       "  float z = sqrt(max(1.0 - min(rr * rr, 1.0), 0.0));",
@@ -765,6 +805,18 @@
       "  float shimmer = 1.0 + 0.05 * sin(uTime * 0.9 + p.x * 5.0 + p.y * 3.0);",
       "  lit += vec3(1.0, 0.86, 0.64) * water * spec * diff * shimmer;",
       "",
+      "  // Animated cloud veil: two drifting layers of the procedural cloud map.",
+      "  vec2 cuvA = uv + vec2(uTime * 0.0018, 0.0);",
+      "  vec2 cuvB = uv * vec2(1.0, 1.07) + vec2(uTime * 0.0030 + 0.37, 0.02);",
+      "  float clA = globeSample(uClouds, cuvA).r;",
+      "  float clB = globeSample(uClouds, cuvB).r;",
+      "  float cloud = clamp(clA * 0.82 + clB * 0.52 - 0.16, 0.0, 1.0);",
+      "  cloud = smoothstep(0.10, 0.78, cloud);",
+      "  cloud *= uCloudAmount * (0.72 + 0.28 * smoothstep(0.0, 0.85, diff));",
+      "  lit *= 1.0 - 0.13 * smoothstep(0.22, 0.85, clA) * uCloudAmount * diff;",
+      "  vec3 cloudCol = vec3(0.95, 0.97, 1.0) * (0.34 + 0.82 * diff);",
+      "  lit = mix(lit, cloudCol, cloud * 0.58);",
+      "",
       "  // Baked overlay: borders, graticule, coastlines, story fills.",
       "  float ovA = ov.a * uOverlayOpacity;",
       "  vec3 ovc = ov.rgb * (0.50 + 0.64 * diff) + ov.rgb * 0.08;",
@@ -782,8 +834,8 @@
       "  // Atmosphere on the disc: warm limb + blue fresnel.",
       "  float fres = 1.0 - z;",
       "  float rim = pow(clamp(fres, 0.0, 1.0), 3.1);",
-      "  lit = mix(lit, uRimTint, rim * (0.26 + 0.46 * side));",
-      "  lit += vec3(0.24, 0.46, 1.0) * pow(clamp(fres, 0.0, 1.0), 5.5) * 0.32;",
+      "  lit = mix(lit, uRimTint, rim * (0.29 + 0.49 * side));",
+      "  lit += vec3(0.24, 0.46, 1.0) * pow(clamp(fres, 0.0, 1.0), 5.5) * 0.35;",
       "",
       "  lit = lit / (1.0 + lit * 0.10);",
       "  lit += (hash12(gl_FragCoord.xy) - 0.5) / 255.0;",
@@ -852,7 +904,7 @@
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       var aPos = gl.getAttribLocation(program, "aPos");
 
-      var names = ["uCenter", "uRadius", "uLon0", "uLat0", "uTime", "uRimTint", "uActiveColor", "uHoverColor", "uActiveA", "uActiveB", "uHoverA", "uHoverB", "uOverlayOpacity", "uDay", "uOverlay", "uMaskA", "uMaskB"];
+      var names = ["uCenter", "uRadius", "uLon0", "uLat0", "uTime", "uRimTint", "uActiveColor", "uHoverColor", "uActiveA", "uActiveB", "uHoverA", "uHoverB", "uOverlayOpacity", "uCloudAmount", "uDay", "uClouds", "uOverlay", "uMaskA", "uMaskB"];
       var uniforms = {};
       for (var ni = 0; ni < names.length; ni += 1) uniforms[names[ni]] = gl.getUniformLocation(program, names[ni]);
 
@@ -884,6 +936,7 @@
         aPos: aPos,
         uniforms: uniforms,
         dayTex: blankTex(),
+        cloudTex: blankTex(),
         overlayTex: blankTex(),
         maskATex: blankTex(),
         maskBTex: blankTex(),
@@ -900,7 +953,7 @@
 
     function uploadDayTexture(source) {
       var gl = glState.gl;
-      var W = 2048, H = 1024;
+      var W = DAY_W, H = DAY_H;
       var cv = document.createElement("canvas");
       cv.width = W; cv.height = H;
       var g = cv.getContext("2d");
@@ -919,6 +972,29 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       if (glState.anisoExt) gl.texParameterf(gl.TEXTURE_2D, glState.anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, glState.maxAniso);
+    }
+
+    function uploadCloudTexture(source) {
+      var gl = glState.gl;
+      var W = CLOUD_W, H = CLOUD_H;
+      var cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      var g = cv.getContext("2d");
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = "high";
+      g.fillStyle = "#000000";
+      g.fillRect(0, 0, W, H);
+      g.drawImage(source, 0, 0, W, H);
+      gl.bindTexture(gl.TEXTURE_2D, glState.cloudTex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      if (glState.anisoExt) gl.texParameterf(gl.TEXTURE_2D, glState.anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(2, glState.maxAniso));
     }
 
     function uploadOverlayTexture(cv) {
@@ -1155,7 +1231,7 @@
         var pr = projectGeo(region.pin.lon, region.pin.lat);
         var x = cx + R * pr.x;
         var y = cy - R * pr.y;
-        var visible = pr.z > PIN_MIN_Z;
+        var visible = pr.z > PIN_MIN_Z && x > -1 && x < cssW + 1 && y > -1 && y < cssH + 1;
         var cache = pinCache[id] || (pinCache[id] = { x: -9999, y: -9999, z: -9, visible: false, side: null, active: null, hovered: null });
 
         if (Math.abs(x - cache.x) > 0.04 || Math.abs(y - cache.y) > 0.04) {
@@ -1240,13 +1316,18 @@
       gl.activeTexture(gl.TEXTURE3);
       gl.bindTexture(gl.TEXTURE_2D, glState.maskBTex);
       gl.uniform1i(u.uMaskB, 3);
+      gl.activeTexture(gl.TEXTURE4);
+      gl.bindTexture(gl.TEXTURE_2D, glState.cloudTex);
+      gl.uniform1i(u.uClouds, 4);
 
       gl.uniform2f(u.uCenter, canvas.width * 0.5, canvas.height * 0.5);
       gl.uniform1f(u.uRadius, R * dpr);
       gl.uniform1f(u.uLon0, view.lon * DEG);
       gl.uniform1f(u.uLat0, view.lat * DEG);
       gl.uniform1f(u.uTime, reduced ? 0 : now / 1000);
-      gl.uniform1f(u.uOverlayOpacity, layerVisibility.borders ? 1 : 0);
+      // Fade the baked overlay gently at deep zoom so the high-res Earth detail leads; borders stay legible.
+      gl.uniform1f(u.uOverlayOpacity, layerVisibility.borders ? clamp(1 / (1 + Math.max(0, view.zoom - 1.2) * 0.22), 0.55, 1) : 0);
+      gl.uniform1f(u.uCloudAmount, cloudAvailable ? cloudLevel : 0);
 
       var aA = [0, 0, 0], aB = [0, 0, 0], hA = [0, 0, 0], hB = [0, 0, 0];
       var activeColor = [0.95, 0.82, 0.62];
@@ -1631,6 +1712,9 @@
     var drag = null;
     var pinch = null;
     var lastRenderedCam = "";
+    var pendingClickTimer = 0;
+    var pendingClick = null;
+    var lastTap = null;
 
     function cameraKey() {
       return view.lon.toFixed(4) + "|" + view.lat.toFixed(4) + "|" + view.zoom.toFixed(4);
@@ -1743,6 +1827,96 @@
       return hitStoryAt(clientX - rect.left, clientY - rect.top);
     }
 
+    function geoFromScreen(sx, sy, maxR) {
+      var R = currentRadius();
+      if (R <= 0) return null;
+      var nx = (sx - cx) / R;
+      var ny = (cy - sy) / R;
+      var r2 = nx * nx + ny * ny;
+      var lim = maxR == null ? 1 : maxR;
+      if (r2 > lim * lim) return null;
+      var z = Math.sqrt(Math.max(0, 1 - r2));
+      var sl = Math.sin(view.lat * DEG);
+      var cl = Math.cos(view.lat * DEG);
+      return {
+        lon: normLon(view.lon + Math.atan2(nx, z * cl - ny * sl) / DEG),
+        lat: Math.asin(clamp(z * sl + ny * cl, -1, 1)) / DEG
+      };
+    }
+
+    // Camera centre so that the geo point projects onto screen position (sx, sy) at newZoom.
+    function centreForAnchor(geo, sx, sy, newZoom) {
+      if (!geo) return null;
+      var R = Math.max(0.0001, baseR * newZoom);
+      var X = (sx - cx) / R;
+      var Y = (cy - sy) / R;
+      var rr = X * X + Y * Y;
+      if (rr > 0.86 * 0.86) return null;
+      var z = Math.sqrt(1 - rr);
+      // Solve the inverse orthographic equations exactly:
+      //   sin(latP) = z sin(lat0) + Y cos(lat0)
+      //   lonP = lon0 + atan2(X, z cos(lat0) - Y sin(lat0))
+      var phiP = geo.lat * DEG;
+      var Rz = Math.sqrt(Y * Y + z * z);
+      if (Rz < 0.0001) return null;
+      var ratio = Math.sin(phiP) / Rz;
+      if (ratio < -1 || ratio > 1) return null;
+      var psi = Math.asin(ratio);
+      var delta = Math.atan2(Y, z);
+      var latRad = psi - delta;
+      // keep the camera latitude in range; alternate branch if needed
+      if (latRad > Math.PI / 2 || latRad < -Math.PI / 2) latRad = Math.PI - psi - delta;
+      var cLat = latRad / DEG;
+      if (!isFinite(cLat) || cLat > 89.9 || cLat < -89.9) return null;
+      var denom = z * Math.cos(latRad) - Y * Math.sin(latRad);
+      var cLon = normLon(geo.lon - Math.atan2(X, denom) / DEG);
+      return { lon: cLon, lat: clamp(cLat, -LAT_LIMIT, LAT_LIMIT) };
+    }
+
+    function applyZoomAtScreen(sx, sy, nextZoom) {
+      var nz = clamp(nextZoom, ZOOM_MIN, zoomMax);
+      if (Math.abs(nz - view.zoom) < 0.00008) return false;
+      var geo = geoFromScreen(sx, sy, 0.97);
+      var c = geo ? centreForAnchor(geo, sx, sy, nz) : null;
+      view.zoom = nz;
+      if (c) { view.lon = c.lon; view.lat = c.lat; }
+      return true;
+    }
+
+    function emitCountryClick(id) {
+      if (typeof opts.onCountryClick !== "function") return;
+      try { opts.onCountryClick(id); } catch (err) { lastGlError = "onCountryClick: " + (err && err.message ? err.message : String(err)); }
+    }
+
+    function clearPendingClick() {
+      if (pendingClickTimer) { clearTimeout(pendingClickTimer); pendingClickTimer = 0; }
+      pendingClick = null;
+    }
+
+    function schedulePendingClick(id) {
+      clearPendingClick();
+      pendingClick = { id: id };
+      pendingClickTimer = setTimeout(function () {
+        pendingClickTimer = 0;
+        var pc = pendingClick;
+        pendingClick = null;
+        if (!pc || destroyed) return;
+        touchCooldown(COOLDOWN);
+        emitCountryClick(pc.id);
+      }, TAP_CLICK_DELAY);
+    }
+
+    function triggerDoubleTapZoom(sx, sy) {
+      var geo = geoFromScreen(sx, sy, 0.97);
+      var tz = clamp(view.zoom * DOUBLE_TAP_FACTOR, ZOOM_MIN, zoomMax);
+      if (Math.abs(tz - view.zoom) < 0.0001 && !geo) return;
+      interacted = true;
+      inertia = null;
+      var toLon = geo ? geo.lon : view.lon;
+      var toLat = geo ? clamp(geo.lat, -LAT_LIMIT, LAT_LIMIT) : view.lat;
+      startFlight({ kind: "dblclick", toLon: toLon, toLat: toLat, toZoom: tz, duration: reduced ? 0 : 680, hold: DOUBLE_HOLD });
+    }
+
     /* ---- camera moves / flights ------------------------------------------- */
 
     function cancelFlight(snap) {
@@ -1800,29 +1974,86 @@
       });
     }
 
-    function focusRegion(id, duration) {
+    function resolveFlightOptions(duration, extra) {
+      var o = {};
+      var k;
+      if (duration && typeof duration === "object") {
+        for (k in duration) if (Object.prototype.hasOwnProperty.call(duration, k)) o[k] = duration[k];
+        duration = o.duration;
+      }
+      if (extra && typeof extra === "object") {
+        for (k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k];
+      }
+      return { duration: duration, opts: o };
+    }
+
+    // focusRegion(id, duration?, opts?) — opts: { zoom, pan, hold, kind }
+    //   zoom : absolute target zoom (getState().zoom); default per-region ~1.22–1.30
+    //   pan  : { lon, lat } absolute view centre, OR { x, y } CSS-px offset of the
+    //          pin from the stage centre at arrival (e.g. {x:60,y:-30}); default centre
+    //   hold : ms to stay paused after arrival before auto-rotation resumes
+    function focusRegion(id, duration, extraOpts) {
       if (!regions[id] || !storyByRegion[id]) return Promise.resolve(false);
       var region = regions[id];
       var pin = region.pin || region.focus;
       if (!pin || !isFinite(pin.lon) || !isFinite(pin.lat)) return Promise.resolve(false);
-      var ms = duration == null ? 1000 : Number(duration);
+      var parsed = resolveFlightOptions(duration, extraOpts);
+      var o = parsed.opts;
+      var ms = parsed.duration == null ? 1000 : Number(parsed.duration);
       if (!isFinite(ms) || ms < 0) ms = 1000;
       interacted = true;
-      var tz = FOCUS_ZOOM[id] != null ? FOCUS_ZOOM[id] : 1.25;
-      tz = clamp(tz, 1.08, zoomMax);
+      clearPendingClick();
+      lastTap = null;
+      var tz = (o.zoom != null && isFinite(Number(o.zoom))) ? Number(o.zoom) : (FOCUS_ZOOM[id] != null ? FOCUS_ZOOM[id] : 1.25);
+      tz = clamp(tz, ZOOM_MIN, zoomMax);
+      var targetLon = pin.lon;
+      var targetLat = pin.lat;
+      if (o.pan && typeof o.pan === "object") {
+        if (isFinite(Number(o.pan.lon)) && isFinite(Number(o.pan.lat))) {
+          targetLon = normLon(Number(o.pan.lon));
+          targetLat = clamp(Number(o.pan.lat), -LAT_LIMIT, LAT_LIMIT);
+        } else if (isFinite(Number(o.pan.x)) && isFinite(Number(o.pan.y))) {
+          // Offset (CSS px) from the stage centre where the pin should land at arrival.
+          var px = Number(o.pan.x), py = Number(o.pan.y);
+          var maxOff = Math.min(cssW, cssH) * 0.34;
+          var mag = Math.hypot(px, py);
+          if (mag > maxOff) { px *= maxOff / mag; py *= maxOff / mag; }
+          var ctr = centreForAnchor({ lon: pin.lon, lat: pin.lat }, cx + px, cy + py, tz);
+          if (ctr) { targetLon = ctr.lon; targetLat = ctr.lat; }
+        }
+      }
+      var hold = (o.hold != null && isFinite(Number(o.hold))) ? Math.max(0, Number(o.hold)) : FOCUS_HOLD;
       return startFlight({
-        kind: "focus",
+        kind: o.kind || "focus",
         id: id,
-        toLon: pin.lon,
-        toLat: pin.lat,
+        toLon: targetLon,
+        toLat: targetLat,
         toZoom: tz,
         duration: ms,
-        hold: FOCUS_HOLD
+        hold: hold
       });
+    }
+
+    // flyToRegion(id, { zoom = 3.8, duration = 1700, pan, hold = 3000 }) -> Promise
+    // Cinematic hard-zoom flight. flyToRegion(id, 650) (number) stays compatible
+    // with the old focusRegion alias behaviour.
+    function flyToRegion(id, options) {
+      if (typeof options === "number") return focusRegion(id, options);
+      var o = {};
+      if (options && typeof options === "object") {
+        for (var k in options) if (Object.prototype.hasOwnProperty.call(options, k)) o[k] = options[k];
+      }
+      if (o.zoom == null) o.zoom = FLY_ZOOM;
+      if (o.duration == null) o.duration = FLY_DURATION;
+      if (o.hold == null) o.hold = FLY_HOLD;
+      o.kind = o.kind || "fly";
+      return focusRegion(id, o.duration, o);
     }
 
     function resetView() {
       interacted = true;
+      clearPendingClick();
+      lastTap = null;
       autoRotateEnabled = true;
       autoDisabledWhileReduced = false;
       return startFlight({
@@ -1837,6 +2068,8 @@
 
     function zoomBy(factor, duration) {
       interacted = true;
+      clearPendingClick();
+      lastTap = null;
       var target = clamp(view.zoom * factor, ZOOM_MIN, zoomMax);
       if (Math.abs(target - view.zoom) < 0.0005) {
         touchCooldown(400);
@@ -1852,8 +2085,8 @@
       });
     }
 
-    function zoomIn() { return zoomBy(1.22); }
-    function zoomOut() { return zoomBy(1 / 1.22); }
+    function zoomIn() { return zoomBy(ZOOM_STEP); }
+    function zoomOut() { return zoomBy(1 / ZOOM_STEP); }
 
     function setAutoRotate(on) {
       autoRotateEnabled = !!on;
@@ -1895,12 +2128,34 @@
       }
     }
 
+    function setClouds(level) {
+      if (level === false) level = 0;
+      else if (level === true) level = DEFAULT_CLOUD_LEVEL;
+      var n = Number(level);
+      if (!isFinite(n)) n = DEFAULT_CLOUD_LEVEL;
+      cloudLevel = clamp(n, 0, 1);
+      dirty = true;
+      requestFrame();
+      return cloudLevel;
+    }
+
+    function stopMotion() {
+      cancelFlight(false);
+      inertia = null;
+      clearPendingClick();
+      lastTap = null;
+      lastTs = 0;
+      requestFrame();
+    }
+
     function getStoryScreenPoint(id) {
       var region = regions[id];
       if (!region || !region.pin) return null;
       var p = projectGeo(region.pin.lon, region.pin.lat);
       var R = currentRadius();
-      return { x: cx + R * p.x, y: cy - R * p.y, visible: p.z > PIN_MIN_Z, z: p.z };
+      var x = cx + R * p.x;
+      var y = cy - R * p.y;
+      return { x: x, y: y, visible: p.z > PIN_MIN_Z && x > -1 && x < cssW + 1 && y > -1 && y < cssH + 1, z: p.z };
     }
 
     /* ---- state / diagnostics ---------------------------------------------- */
@@ -1932,6 +2187,7 @@
         activeId: activeId,
         hoveredId: hoverId,
         dragging: dragging,
+        panning: !!((drag && drag.pan) || (pinch && pinch.panning)),
         width: cssW,
         height: cssH,
         ready: ready,
@@ -1946,6 +2202,11 @@
         visible: docVisible && inView,
         layers: { routes: layerVisibility.routes, labels: layerVisibility.labels, borders: layerVisibility.borders },
         zoomRange: [ZOOM_MIN, zoomMax],
+        atMinZoom: view.zoom <= ZOOM_MIN + 0.0005,
+        atMaxZoom: view.zoom >= zoomMax - 0.0005,
+        autoSpeed: autoSpeedAt(view.zoom),
+        clouds: cloudAvailable ? cloudLevel : 0,
+        cloudsAvailable: cloudAvailable,
         initial: { lon: INIT_LON, lat: INIT_LAT, zoom: INIT_ZOOM },
         glError: lastGlError
       };
@@ -1982,6 +2243,13 @@
           runtimeSource: textureSource,
           meta: textureMeta || null
         },
+        clouds: {
+          available: cloudAvailable,
+          level: cloudAvailable ? cloudLevel : 0,
+          source: cloudSource,
+          meta: cloudMeta || null
+        },
+        zoom: { min: ZOOM_MIN, max: zoomMax, initial: INIT_ZOOM, step: ZOOM_STEP },
         renderer: glState ? glState.renderer : "canvas2d",
         webgl: mode === "webgl",
         fallbackReason: fallbackReason
@@ -2062,9 +2330,11 @@
 
     function onPointerDown(e) {
       if (destroyed) return;
-      if (e.button !== undefined && e.button !== 0) return;
+      if (e.button !== undefined && e.button !== 0 && e.button !== 2) return;
       var tgt = e.target;
       if (tgt && tgt.closest && tgt.closest("[data-globe-pin], a, button, input, select, textarea")) return;
+      if (e.button === 2 && e.preventDefault) e.preventDefault();
+      clearPendingClick();
       cancelFlight(false);
       inertia = null;
       interacted = true;
@@ -2073,23 +2343,39 @@
       if (e.pointerType !== "touch") pointerInside = true;
       dragging = true;
       stage.classList.add("is-dragging");
+      var nowP = performance.now();
+      var panMode = e.button === 2 || !!e.shiftKey;
       setHover(null, null);
       if (pointers.size === 1) {
         pinch = null;
+        stage.classList.toggle("is-panning", panMode);
         drag = {
           id: e.pointerId,
           startX: e.clientX, startY: e.clientY,
           lastX: e.clientX, lastY: e.clientY,
-          lastT: performance.now(), lastMoveT: 0,
+          lastT: nowP, lastMoveT: 0,
           moved: false,
+          pan: panMode,
+          doubleTap: !!(opts.doubleClickZoom !== false && lastTap && (nowP - lastTap.t) < DOUBLE_TAP_WINDOW && Math.hypot(e.clientX - lastTap.clientX, e.clientY - lastTap.clientY) < 28),
           vLon: 0, vLat: 0
         };
       } else if (pointers.size >= 2) {
         var pts = [];
         pointers.forEach(function (p) { pts.push(p); });
         var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
-        pinch = { startDist: dist, startZoom: view.zoom };
+        var rect = stage.getBoundingClientRect();
+        var midX = (pts[0].x + pts[1].x) / 2;
+        var midY = (pts[0].y + pts[1].y) / 2;
+        var localMidX = midX - rect.left;
+        var localMidY = midY - rect.top;
+        pinch = {
+          startDist: dist, startZoom: view.zoom,
+          anchor: geoFromScreen(localMidX, localMidY, 0.95),
+          startLocalX: localMidX, startLocalY: localMidY,
+          panning: false
+        };
         drag = null;
+        stage.classList.remove("is-panning");
       }
       requestFrame();
     }
@@ -2103,11 +2389,24 @@
         var pts = [];
         pointers.forEach(function (p) { pts.push(p); });
         var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        var rect = stage.getBoundingClientRect();
+        var midX = (pts[0].x + pts[1].x) / 2;
+        var midY = (pts[0].y + pts[1].y) / 2;
+        var localMidX = midX - rect.left;
+        var localMidY = midY - rect.top;
         var next = clamp(pinch.startZoom * (dist / pinch.startDist), ZOOM_MIN, zoomMax);
-        if (Math.abs(next - view.zoom) > 0.0004) {
+        var c = pinch.anchor ? centreForAnchor(pinch.anchor, localMidX, localMidY, next) : null;
+        if (c) {
+          view.lon = c.lon;
+          view.lat = c.lat;
           view.zoom = next;
           dirty = true;
+        } else if (Math.abs(next - view.zoom) > 0.0004) {
+          view.zoom = next;
+          dirty = true;
+          pinch.anchor = geoFromScreen(localMidX, localMidY, 0.95);
         }
+        if (Math.hypot(localMidX - pinch.startLocalX, localMidY - pinch.startLocalY) > 2) pinch.panning = true;
         touchCooldown(COOLDOWN);
         if (e.preventDefault) e.preventDefault();
         requestFrame();
@@ -2160,8 +2459,10 @@
         pointers.forEach(function (p) { rem = p; });
         drag = {
           id: rem.id, startX: rem.x, startY: rem.y, lastX: rem.x, lastY: rem.y,
-          lastT: performance.now(), lastMoveT: 0, moved: true, vLon: 0, vLat: 0
+          lastT: performance.now(), lastMoveT: 0, moved: true, pan: false,
+          doubleTap: false, vLon: 0, vLat: 0
         };
+        stage.classList.remove("is-panning");
         return;
       }
       if (pointers.size > 1) return;
@@ -2170,28 +2471,34 @@
       drag = null;
       var wasDragging = dragging;
       dragging = false;
-      stage.classList.remove("is-dragging");
+      stage.classList.remove("is-dragging", "is-panning");
       var now = performance.now();
       if (e.pointerType === "touch") pointerInside = false;
       else pointerInside = pointInsideStage(e.clientX, e.clientY);
 
       var isCancel = e.type === "pointercancel";
-      var isTap = !isCancel && wasDragging && d && !hadPinch && !d.moved;
+      var isTap = !isCancel && wasDragging && d && !hadPinch && !d.moved && !d.pan;
 
       if (isTap) {
         var rect = stage.getBoundingClientRect();
         var sx = e.clientX - rect.left;
         var sy = e.clientY - rect.top;
+        if (d.doubleTap) {
+          lastTap = null;
+          triggerDoubleTapZoom(sx, sy);
+          requestFrame();
+          return;
+        }
         var hit = hitStoryAt(sx, sy);
         if (hit) {
           setHover(hit, { x: sx, y: sy, clientX: e.clientX, clientY: e.clientY });
           touchCooldown(COOLDOWN);
-          if (typeof opts.onCountryClick === "function") {
-            try { opts.onCountryClick(hit); } catch (err) { lastGlError = "onCountryClick: " + (err && err.message ? err.message : String(err)); }
-          }
+          if (opts.doubleClickZoom === false) emitCountryClick(hit);
+          else schedulePendingClick(hit);
         } else {
           setHover(null, null);
         }
+        if (opts.doubleClickZoom !== false) lastTap = { t: now, clientX: e.clientX, clientY: e.clientY };
         requestFrame();
         return;
       }
@@ -2222,22 +2529,26 @@
     function onWheel(e) {
       if (destroyed) return;
       if (e.preventDefault) e.preventDefault();
+      clearPendingClick();
       cancelFlight(false);
       inertia = null;
       interacted = true;
+      lastTap = null;
       if (e.pointerType !== "touch") pointerInside = true;
       var unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1;
       var dy = clamp(e.deltaY * unit, -260, 260);
       var factor = Math.exp(-dy * 0.0018);
       var next = clamp(view.zoom * factor, ZOOM_MIN, zoomMax);
       if (Math.abs(next - view.zoom) > 0.0001) {
-        view.zoom = next;
-        touchCooldown(COOLDOWN);
-        dirty = true;
         var rect = stage.getBoundingClientRect();
         var sx = e.clientX - rect.left;
         var sy = e.clientY - rect.top;
-        if (sx >= 0 && sy >= 0 && sx <= cssW && sy <= cssH) {
+        var inside = sx >= 0 && sy >= 0 && sx <= cssW && sy <= cssH;
+        if (inside) applyZoomAtScreen(sx, sy, next);
+        else view.zoom = next;
+        touchCooldown(COOLDOWN);
+        dirty = true;
+        if (inside) {
           var id = hitStoryAt(sx, sy);
           if (id) setHover(id, { x: sx, y: sy, clientX: e.clientX, clientY: e.clientY });
           else if (hoverId !== null) setHover(null, null);
@@ -2257,10 +2568,15 @@
         cancelFlight(false);
         inertia = null;
         interacted = true;
-        if (key === "ArrowLeft") view.lon = normLon(view.lon - 4);
-        else if (key === "ArrowRight") view.lon = normLon(view.lon + 4);
-        else if (key === "ArrowUp") view.lat = clamp(view.lat + 3, -LAT_LIMIT, LAT_LIMIT);
-        else view.lat = clamp(view.lat - 3, -LAT_LIMIT, LAT_LIMIT);
+        clearPendingClick();
+        lastTap = null;
+        var kStep = Math.max(1, view.zoom * 0.8);
+        var stepLon = 4 / kStep;
+        var stepLat = 3 / kStep;
+        if (key === "ArrowLeft") view.lon = normLon(view.lon - stepLon);
+        else if (key === "ArrowRight") view.lon = normLon(view.lon + stepLon);
+        else if (key === "ArrowUp") view.lat = clamp(view.lat + stepLat, -LAT_LIMIT, LAT_LIMIT);
+        else view.lat = clamp(view.lat - stepLat, -LAT_LIMIT, LAT_LIMIT);
         touchCooldown(COOLDOWN);
         dirty = true;
         used = true;
@@ -2333,7 +2649,10 @@
       on(stage, "wheel", onWheel, { passive: false });
       on(stage, "keydown", onKeyDown, false);
       on(stage, "contextmenu", function (e) {
-        if (e && e.pointerType && e.pointerType !== "mouse" && e.preventDefault) e.preventDefault();
+        if (e && e.preventDefault) e.preventDefault();
+      }, false);
+      on(stage, "dblclick", function (e) {
+        if (e && e.preventDefault) e.preventDefault();
       }, false);
       on(window, "pointerup", endPointer, false);
       on(window, "pointercancel", endPointer, false);
@@ -2349,6 +2668,10 @@
         (function (id) {
           var btn = pinButtons[id];
           if (!btn) return;
+          onPin(btn, "pointerdown", function () {
+            clearPendingClick();
+            lastTap = null;
+          }, false);
           onPin(btn, "click", function (e) {
             if (destroyed) return;
             if (e && e.preventDefault) e.preventDefault();
@@ -2430,6 +2753,11 @@
       rafId = requestAnimationFrame(frame);
     }
 
+    function autoSpeedAt(zoom) {
+      // Gentle drift at zoom 1 (2.4°/s), slower as the view gets closer to the ground.
+      return AUTO_SPEED / (1 + Math.max(0, zoom - 1) * 0.8);
+    }
+
     function autoRotating(now) {
       return !reduced && autoRotateEnabled && !pointerInside && !pinFocused && !dragging && !flight && !inertia && now >= holdUntil;
     }
@@ -2466,7 +2794,7 @@
           var e = easeInOutCubic(t);
           view.lon = normLon(f.fromLon + f.dLon * e);
           view.lat = lerp(f.fromLat, f.toLat, e);
-          view.zoom = lerp(f.fromZoom, f.toZoom, e);
+          view.zoom = f.fromZoom * Math.pow(f.toZoom / f.fromZoom, e);
           if (view.zoom > zoomMax) view.zoom = zoomMax;
         }
       } else if (inertia) {
@@ -2477,7 +2805,7 @@
         inertia.vLat *= decay;
         if (Math.abs(inertia.vLon) + Math.abs(inertia.vLat) < INERTIA_MIN) inertia = null;
       } else if (autoRotating(now)) {
-        view.lon = normLon(view.lon + AUTO_SPEED * (dt / 1000));
+        view.lon = normLon(view.lon + autoSpeedAt(view.zoom) * (dt / 1000));
       }
 
       var camChanged = cameraKey() !== camBefore;
@@ -2485,6 +2813,9 @@
 
       if (camChanged && typeof opts.onCamera === "function") {
         try { opts.onCamera(getState()); } catch (err) { lastGlError = "onCamera: " + (err && err.message ? err.message : String(err)); }
+      }
+      if (resolveNow && !camChanged && typeof opts.onCamera === "function") {
+        try { opts.onCamera(getState()); } catch (err2) { lastGlError = "onCamera: " + (err2 && err2.message ? err2.message : String(err2)); }
       }
       if (resolveNow) resolveNow(true);
       if (destroyed) return;
@@ -2501,33 +2832,77 @@
       var tex = window.EARTH_TEXTURES;
       if (!tex || !tex.day) { baseImagePending = false; return; }
       var gen = ++imageGeneration;
-      var img = new Image();
-      img.decoding = "async";
-      img.onload = function () {
+      var pending = 1;
+      var settled = false;
+
+      function settle() {
+        if (settled || destroyed || gen !== imageGeneration) return;
+        settled = true;
+        baseImagePending = false;
+        try { render(performance.now()); } catch (e) {}
+        markReady();
+        requestFrame();
+      }
+
+      var dayImg = new Image();
+      dayImg.decoding = "async";
+      dayImg.onload = function () {
         if (destroyed || gen !== imageGeneration || mode !== "webgl" || !glState) return;
         try {
-          uploadDayTexture(img);
+          uploadDayTexture(dayImg);
           textureSource = "nasa-blue-marble-2002";
         } catch (err) {
           lastGlError = "texture: " + (err && err.message ? err.message : String(err));
           textureSource = "procedural";
         }
-        baseImagePending = false;
-        try { render(performance.now()); } catch (e2) {}
-        markReady();
-        requestFrame();
+        pending -= 1;
+        if (pending === 0) settle();
       };
-      img.onerror = function () {
+      dayImg.onerror = function () {
         if (destroyed || gen !== imageGeneration) return;
-        baseImagePending = false;
         textureSource = "procedural";
-        try { render(performance.now()); } catch (e2) {}
-        markReady();
-        requestFrame();
+        pending -= 1;
+        if (pending === 0) settle();
       };
-      try { img.src = tex.day; } catch (err) {
-        baseImagePending = false;
+
+      if (tex.clouds) {
+        pending += 1;
+        var cloudImg = new Image();
+        cloudImg.decoding = "async";
+        cloudImg.onload = function () {
+          if (destroyed || gen !== imageGeneration || mode !== "webgl" || !glState) return;
+          try {
+            uploadCloudTexture(cloudImg);
+            cloudAvailable = true;
+            cloudSource = "procedural-clouds";
+          } catch (err) {
+            lastGlError = "clouds: " + (err && err.message ? err.message : String(err));
+            cloudAvailable = false;
+            cloudSource = "none";
+          }
+          pending -= 1;
+          if (pending === 0) settle();
+        };
+        cloudImg.onerror = function () {
+          cloudAvailable = false;
+          cloudSource = "none";
+          pending -= 1;
+          if (pending === 0) settle();
+        };
+        try { cloudImg.src = tex.clouds; } catch (err) {
+          cloudAvailable = false;
+          cloudSource = "none";
+          pending -= 1;
+          if (pending === 0) settle();
+        }
+      }
+
+      try {
+        dayImg.src = tex.day;
+      } catch (err) {
+        pending = 0;
         textureSource = "procedural";
+        settle();
       }
     }
 
@@ -2539,6 +2914,8 @@
       if (rafId) { try { cancelAnimationFrame(rafId); } catch (e) {} rafId = 0; }
       cancelFlight(false);
       inertia = null;
+      clearPendingClick();
+      lastTap = null;
       pointers.clear();
       drag = null;
       pinch = null;
@@ -2566,7 +2943,7 @@
         btn.setAttribute("aria-hidden", "true");
         btn.tabIndex = -1;
       }
-      stage.classList.remove("is-dragging", "is-over-story", "has-active-story", "is-reduced-motion");
+      stage.classList.remove("is-dragging", "is-panning", "is-over-story", "has-active-story", "is-reduced-motion");
       stage.removeAttribute("data-hovered-region");
       stage.removeAttribute("data-active-region");
       stage.setAttribute("data-map-ready", "false");
@@ -2579,13 +2956,15 @@
 
     var api = {
       focusRegion: focusRegion,
-      flyToRegion: focusRegion,
+      flyToRegion: flyToRegion,
       resetView: resetView,
       zoomIn: zoomIn,
       zoomOut: zoomOut,
       setActiveRegion: setActiveRegion,
       setAutoRotate: setAutoRotate,
       setLayers: setLayers,
+      setClouds: setClouds,
+      stopMotion: stopMotion,
       getState: getState,
       getRenderCount: function () { return renderCount; },
       getStoryScreenPoint: getStoryScreenPoint,
@@ -2651,7 +3030,7 @@
   }
 
   window.AtlasMap = {
-    version: "2.0.0-globe",
+    version: "3.0.0-globe",
     init: initMap,
     _instance: null,
     getState: function () {

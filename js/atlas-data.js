@@ -1,8 +1,8 @@
 /* ==========================================================================
    The Moonlit Route — single source of truth
-   Regions ↔ project mapping, coordinates, notes, metrics and links.
-   Everything else on the site reads from window.ATLAS (classic script; no
-   modules, no fetch). Edit a country here, add a world, or extend a project.
+   Region order: Burundi → India → UAE → Ethiopia → UK. Country pages are the
+   portfolio: Burundi is About & CV; India, UAE, Ethiopia and the UK hold the
+   projects. UK is last because that is where Jose lives now.
    ========================================================================== */
 
 window.ATLAS = {
@@ -12,10 +12,9 @@ window.ATLAS = {
   "github": "https://github.com/2GHYT",
   "meta": {
     "title": "Jose Bapfinda Fleury — Interactive Engineering Atlas",
-    "description": "The Moonlit Route: a cinematic, interactive portfolio by Jose Bapfinda Fleury — five lived-in worlds across Burundi, India, Dubai, London and Ethiopia, with engineering projects, field notes and a printable CV.",
+    "description": "The Moonlit Route: a cinematic, interactive portfolio by Jose Bapfinda Fleury — Burundi (about & CV), India, UAE, Ethiopia and the UK (projects; now based in London), with a live 3D globe, real photography and an always-on background score.",
     "locale": "en_GB",
     "defaultRegion": "burundi",
-    "starter": "projects/starter-template.html",
     "updated": "2026-12",
     "subtitle": "A line cast across the world."
   },
@@ -42,8 +41,8 @@ window.ATLAS = {
     "burundi",
     "india",
     "dubai",
-    "london",
-    "ethiopia"
+    "ethiopia",
+    "london"
   ],
   "regions": {
     "burundi": {
@@ -55,9 +54,9 @@ window.ATLAS = {
       "mapLabel": "Burundi",
       "country": "Burundi",
       "iso": "BDI",
-      "chapter": "about-burundi.html",
-      "chapterType": "Origin & About Me",
-      "chapterCta": "Read the origin chapter",
+      "chapter": "worlds/burundi.html#about",
+      "chapterType": "About & CV",
+      "chapterCta": "Open About & CV",
       "projectId": null,
       "pin": {
         "lat": -4.3385,
@@ -68,7 +67,7 @@ window.ATLAS = {
         "lon": 29.6
       },
       "coordinates": "4.34° S · 29.60° E",
-      "note": "Where the route begins — and the lens for how I learn, adapt and build.",
+      "note": "Home on Lake Tanganyika — who I am, how I work and the CV behind the builds.",
       "accent": "#C65D3D",
       "accentDeep": "#8E3320",
       "glow": "#F0B18E",
@@ -99,9 +98,9 @@ window.ATLAS = {
       "mapLabel": "India",
       "country": "India",
       "iso": "IND",
-      "chapter": "projects/india-chapter.html",
+      "chapter": "worlds/india.html#work",
       "chapterType": "Embedded / Arduino / C++",
-      "chapterCta": "Open the India chapter",
+      "chapterCta": "Open the India project",
       "projectId": "india-embedded",
       "pin": {
         "lat": 28.6139,
@@ -112,7 +111,7 @@ window.ATLAS = {
         "lon": 79.2
       },
       "coordinates": "28.61° N · 77.21° E",
-      "note": "Embedded systems, signal logic and the first hands-on prototypes on the route.",
+      "note": "The first prototypes: an ultrasonic proximity signal and a four-build prototype shelf.",
       "accent": "#D96B08",
       "accentDeep": "#A94A06",
       "glow": "#FFC27A",
@@ -132,15 +131,15 @@ window.ATLAS = {
     "dubai": {
       "id": "dubai",
       "number": "03",
-      "label": "Dubai",
-      "shortLabel": "Dubai",
-      "routeLabel": "Dubai",
-      "mapLabel": "Dubai / UAE",
+      "label": "UAE",
+      "shortLabel": "UAE",
+      "routeLabel": "UAE",
+      "mapLabel": "UAE",
       "country": "United Arab Emirates",
       "iso": "ARE",
-      "chapter": "projects/dubai-chapter.html",
+      "chapter": "worlds/dubai.html#work",
       "chapterType": "Systems / CAD / Mechatronics",
-      "chapterCta": "Open the Dubai chapter",
+      "chapterCta": "Open the UAE project",
       "projectId": "dubai-systems",
       "pin": {
         "lat": 25.2048,
@@ -151,7 +150,7 @@ window.ATLAS = {
         "lon": 54.3
       },
       "coordinates": "25.20° N · 55.27° E",
-      "note": "Systems thinking, CAD and mechatronics concepts, shaped around real constraints.",
+      "note": "A systems-led concept: a self-balancing cup-carrier, constraints before numbers.",
       "accent": "#B4833E",
       "accentDeep": "#8E6329",
       "glow": "#F3D69C",
@@ -170,16 +169,16 @@ window.ATLAS = {
     },
     "london": {
       "id": "london",
-      "number": "04",
-      "label": "London",
-      "shortLabel": "London",
+      "number": "05",
+      "label": "UK",
+      "shortLabel": "UK",
       "routeLabel": "UK / London",
-      "mapLabel": "United Kingdom",
+      "mapLabel": "UK",
       "country": "United Kingdom",
       "iso": "GBR",
-      "chapter": "projects/london-chapter.html",
-      "chapterType": "Unit 4004 flagship",
-      "chapterCta": "Open the London chapter",
+      "chapter": "worlds/london.html#work",
+      "chapterType": "Flagship · Unit 4004",
+      "chapterCta": "Open the UK flagship",
       "projectId": "unit-4004",
       "pin": {
         "lat": 51.5074,
@@ -190,7 +189,7 @@ window.ATLAS = {
         "lon": -1.6
       },
       "coordinates": "51.51° N · 0.13° W",
-      "note": "The current flagship: Unit 4004, an AI-driven quality-control and sorting rig.",
+      "note": "Now based in London — the current flagship: Unit 4004, an AI-driven quality-control and sorting rig.",
       "accent": "#1E5A46",
       "accentDeep": "#143D30",
       "glow": "#8FD1BA",
@@ -212,17 +211,17 @@ window.ATLAS = {
       "placesLabel": "Addis Ababa · Lalibela",
       "sound": "ethiopia",
       "mapAccent": "#FF8A63",
-      "number": "05",
+      "number": "04",
       "label": "Ethiopia",
       "shortLabel": "Ethiopia",
       "routeLabel": "Ethiopia",
       "mapLabel": "Ethiopia",
       "country": "Ethiopia",
       "iso": "ETH",
-      "chapter": "worlds/ethiopia.html",
-      "chapterType": "Highland world · coffee, code & the road ahead",
-      "chapterCta": "Enter the Ethiopia world",
-      "projectId": null,
+      "chapter": "worlds/ethiopia.html#work",
+      "chapterType": "Software / Python / Godot",
+      "chapterCta": "Open the Ethiopia project",
+      "projectId": "software-study",
       "pin": {
         "lat": 9.145,
         "lon": 40.4897
@@ -232,7 +231,7 @@ window.ATLAS = {
         "lon": 40.4
       },
       "coordinates": "9.15° N · 40.49° E",
-      "note": "The newest shore on the line — highlands, coffee, thirteen months of light.",
+      "note": "A software study in two tracks: OOP Python command-line tools and a compact Godot 2D platformer.",
       "accent": "#B5412D",
       "accentDeep": "#7F2A1E",
       "glow": "#F4B375",
@@ -270,32 +269,8 @@ window.ATLAS = {
   ],
   "projects": [
     {
-      "id": "unit-4004",
-      "number": "01",
-      "title": "Unit 4004 — AI-Driven Quality Control & Sorting System",
-      "shortTitle": "Unit 4004",
-      "kicker": "London · Flagship build",
-      "blurb": "Camera-guided capsule sorting rig on a 300 × 200 mm baseboard — SG90 gate, Elegoo UNO R3 and a Python vision loop.",
-      "filters": [
-        "mechatronics",
-        "embedded",
-        "software"
-      ],
-      "tags": [
-        "Mechatronics",
-        "Embedded",
-        "Software"
-      ],
-      "stack": "Onshape · Arduino · Python",
-      "status": "Flagship build",
-      "chapter": "projects/london-chapter.html",
-      "region": "london",
-      "live": true,
-      "plate": "assets/images/plate-london-rig.svg"
-    },
-    {
       "id": "india-embedded",
-      "number": "02",
+      "number": "01",
       "title": "Ultrasonic Proximity Traffic Light",
       "shortTitle": "Proximity signal",
       "kicker": "India · Embedded prototypes",
@@ -311,17 +286,17 @@ window.ATLAS = {
       ],
       "stack": "Arduino · C++ · Sensors",
       "status": "Prototype template",
-      "chapter": "projects/india-chapter.html",
+      "chapter": "worlds/india.html#work",
       "region": "india",
       "live": true,
       "plate": "assets/images/plate-india-signal.svg"
     },
     {
       "id": "dubai-systems",
-      "number": "03",
+      "number": "02",
       "title": "Self-Balancing Cup-Carrier — systems concept",
       "shortTitle": "Cup-carrier concept",
-      "kicker": "Dubai · Systems concept",
+      "kicker": "UAE · Systems concept",
       "blurb": "A systems-led concept route: mechanical architecture, control constraints and a future FreeCAD → GLB viewer.",
       "filters": [
         "mechatronics",
@@ -334,17 +309,17 @@ window.ATLAS = {
       ],
       "stack": "FreeCAD · Control · Mechatronics",
       "status": "Concept template",
-      "chapter": "projects/dubai-chapter.html",
+      "chapter": "worlds/dubai.html#work",
       "region": "dubai",
       "live": true,
       "plate": "assets/images/plate-dubai-concept.svg"
     },
     {
       "id": "software-study",
-      "number": "04",
+      "number": "03",
       "title": "Python OOP CLI Tools & Godot 2D Platformer",
       "shortTitle": "Software study",
-      "kicker": "Software · Study",
+      "kicker": "Ethiopia · Software study",
       "blurb": "Two software tracks in one showcase: clean object-oriented command-line tools and a small 2D platformer.",
       "filters": [
         "software"
@@ -356,10 +331,34 @@ window.ATLAS = {
       ],
       "stack": "Python · Godot · Git",
       "status": "Study",
-      "chapter": "projects/software-study.html",
-      "region": null,
+      "chapter": "worlds/ethiopia.html#work",
+      "region": "ethiopia",
       "live": true,
       "plate": "assets/images/plate-software-cli.svg"
+    },
+    {
+      "id": "unit-4004",
+      "number": "04",
+      "title": "Unit 4004 — AI-Driven Quality Control & Sorting System",
+      "shortTitle": "Unit 4004",
+      "kicker": "UK · London · Flagship build",
+      "blurb": "Camera-guided capsule sorting rig on a 300 × 200 mm baseboard — SG90 gate, Elegoo UNO R3 and a Python vision loop.",
+      "filters": [
+        "mechatronics",
+        "embedded",
+        "software"
+      ],
+      "tags": [
+        "Mechatronics",
+        "Embedded",
+        "Software"
+      ],
+      "stack": "Onshape · Arduino · Python",
+      "status": "Flagship build",
+      "chapter": "worlds/london.html#work",
+      "region": "london",
+      "live": true,
+      "plate": "assets/images/plate-london-rig.svg"
     }
   ],
   "bom": [

@@ -637,3 +637,7 @@ body.is-locked .music-nudge { display: none !important; }
 }
 
 html[data-embedded="true"] .site-back-bar { display: none; }
+
+/* Programmatic focus targets (h1 after portal load, section headings after deep links)
+   should receive screen-reader focus without drawing a text-box outline. */
+[tabindex="-1"]:focus { outline: none !important; }

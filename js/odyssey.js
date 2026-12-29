@@ -25,11 +25,11 @@
   function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
 
   var WORLD_META = {
-    burundi: { tagline: "Where every hill has a name.", rgb: "240, 143, 105" },
-    india: { tagline: "Every street is a doorway.", rgb: "255, 173, 77" },
-    dubai: { tagline: "Where the desert keeps time.", rgb: "242, 208, 134" },
-    london: { tagline: "A city with its own weather.", rgb: "107, 201, 167" },
-    ethiopia: { tagline: "Thirteen months of light.", rgb: "255, 138, 99" }
+    burundi: { tagline: "Begin where the route begins.", rgb: "240, 143, 105" },
+    india: { tagline: "Signals that read the room.", rgb: "255, 173, 77" },
+    dubai: { tagline: "Systems before spectacle.", rgb: "242, 208, 134" },
+    ethiopia: { tagline: "Small software, deliberately built.", rgb: "255, 138, 99" },
+    london: { tagline: "Quiet precision, moving parts.", rgb: "107, 201, 167" }
   };
 
   function metaFor(id) {
@@ -69,7 +69,9 @@
     mapEngine: "3d-globe",
     tourStep: 0,
     portalOpen: false,
-    portalId: null
+    portalId: null,
+    zooming: false,
+    zoomingId: null
   };
 
   var mapApi = null;
@@ -79,6 +81,7 @@
   var portalId = null;
   var portalLoadTimer = 0;
   var portalToken = 0;
+  var pendingPortalHash = "";
   var els = {
     overture: $("[data-overture]"),
     header: $("[data-moon-header]"),
@@ -118,7 +121,14 @@
     skipIntro: $("[data-skip-intro]"),
     pins: $$("[data-globe-pin]"),
     portal: $("[data-world-portal]"),
-    worldFrame: $("[data-world-frame]")
+    worldFrame: $("[data-world-frame]"),
+    entryZoom: $("[data-entry-zoom]"),
+    zoomImage: $("[data-zoom-image]"),
+    zoomName: $("[data-zoom-name]"),
+    zoomSub: $("[data-zoom-sub]"),
+    zoomKicker: $("[data-zoom-kicker]"),
+    zoomCancel: $("[data-zoom-cancel]"),
+    entryStart: $("[data-entry-start]")
   };
 
   /* ----------------------------------------------------------------------
@@ -325,17 +335,17 @@
     var m = (location.hash || "").match(/^#world\/([a-z]+)/i);
     return m && regions[m[1].toLowerCase()] ? m[1].toLowerCase() : null;
   }
-  function pushWorldHistory(id) {
-    var stateObj = { moonlitWorld: id };
+  function pushWorldHistory(id, hash) {
+    var stateObj = { moonlitWorld: id, hash: hash || "" };
     if (isHttp()) {
-      try { history.pushState(stateObj, "", worldUrl(id)); return; } catch (e) {}
+      try { history.pushState(stateObj, "", worldUrl(id) + (hash ? "#" + hash : "")); return; } catch (e) {}
     }
     try { history.pushState(stateObj, "", "#world/" + id); }
     catch (e) { try { location.hash = "#world/" + id; } catch (e2) {} }
   }
 
-  function loadPortalFrame(id) {
-    var url = worldUrl(id) + "?embed=1";
+  function loadPortalFrame(id, hash) {
+    var url = worldUrl(id) + "?embed=1" + (hash ? "#" + hash : "");
     // location.replace on the child avoids adding an iframe history entry,
     // so the browser Back button follows the parent's world history cleanly.
     try {
@@ -350,12 +360,17 @@
   function openWorldPortal(id, opts) {
     opts = opts || {};
     if (!regions[id]) return;
-    if (!els.portal || !els.worldFrame) { window.location.href = worldUrl(id); return; }
-    if (state.portalOpen && portalId === id) return;
+    var hash = opts.hash ? String(opts.hash).replace(/^#/, "") : "";
+    if (!els.portal || !els.worldFrame) { window.location.href = worldUrl(id) + (hash ? "#" + hash : ""); return; }
+    if (state.portalOpen && portalId === id) {
+      if (hash) sendPortalScroll(hash);
+      return;
+    }
     if (!opts.fromHistory) {
       HOME_SCROLL = window.scrollY || window.pageYOffset || 0;
-      pushWorldHistory(id);
+      pushWorldHistory(id, hash);
     }
+    pendingPortalHash = hash;
     portalId = id;
     state.portalId = id;
     state.portalOpen = true;
@@ -381,10 +396,19 @@
     var token = ++portalToken;
     els.worldFrame.dataset.worldId = id;
     els.worldFrame.onload = function () { if (token === portalToken && portalId === id) finishPortalLoad(id); };
-    loadPortalFrame(id);
+    loadPortalFrame(id, pendingPortalHash);
     window.clearTimeout(portalLoadTimer);
     portalLoadTimer = window.setTimeout(function () { if (token === portalToken && portalId === id) finishPortalLoad(id); }, 5000);
     window.requestAnimationFrame(function () { if (token === portalToken && state.portalOpen) els.portal.classList.add("is-active"); });
+  }
+
+  function sendPortalScroll(hash) {
+    try {
+      if (els.worldFrame && els.worldFrame.contentWindow) {
+        els.worldFrame.contentWindow.postMessage({ type: "moonlit:scroll", hash: hash ? "#" + String(hash).replace(/^#/, "") : "" }, "*");
+      }
+    } catch (e) {}
+    try { els.worldFrame.focus({ preventScroll: true }); } catch (e) {}
   }
 
   function finishPortalLoad(id) {
@@ -392,16 +416,23 @@
     window.clearTimeout(portalLoadTimer);
     state.navigating = false;
     state.casting = false;
+    if (state.zooming || state.zoomingId) finishEntryZoom();
     if (els.portal) els.portal.classList.add("is-active");
     try {
-      document.title = (regions[id].label || id) + " — " + metaFor(id).tagline + " | The Moonlit Route";
+      document.title = (regions[id].label || id) + " — " + String(metaFor(id).tagline).replace(/\.$/, "") + " | The Moonlit Route";
     } catch (e) {}
     if (els.departure && !els.departure.hidden) {
       els.departure.classList.remove("is-active");
       window.setTimeout(function () { if (state.portalOpen) els.departure.hidden = true; }, 380);
     }
     try { els.worldFrame.focus({ preventScroll: true }); } catch (e) { try { els.worldFrame.focus(); } catch (e2) {} }
-    try { if (els.worldFrame.contentWindow) els.worldFrame.contentWindow.postMessage({ type: "moonlit:focus-main" }, "*"); } catch (e) {}
+    var hash = pendingPortalHash;
+    pendingPortalHash = "";
+    try {
+      if (els.worldFrame.contentWindow) {
+        els.worldFrame.contentWindow.postMessage(hash ? { type: "moonlit:scroll", hash: "#" + hash } : { type: "moonlit:focus-main" }, "*");
+      }
+    } catch (e) {}
     var theme = (regions[id] && regions[id].sound) || id;
     if (window.MoonlitMusic) window.MoonlitMusic.setTheme(theme);
   }
@@ -409,8 +440,13 @@
   function switchPortalWorld(id, opts) {
     opts = opts || {};
     if (!regions[id] || !state.portalOpen) return;
-    if (portalId === id) return;
-    if (!opts.fromHistory) pushWorldHistory(id);
+    var hash = opts.hash ? String(opts.hash).replace(/^#/, "") : "";
+    if (portalId === id) {
+      if (hash) sendPortalScroll(hash);
+      return;
+    }
+    if (!opts.fromHistory) pushWorldHistory(id, hash);
+    pendingPortalHash = hash;
     portalId = id;
     state.portalId = id;
     state.navigating = true;
@@ -418,7 +454,7 @@
     setThemeFor(id);
     var token = ++portalToken;
     els.worldFrame.onload = function () { if (token === portalToken && portalId === id) finishPortalLoad(id); };
-    loadPortalFrame(id);
+    loadPortalFrame(id, pendingPortalHash);
     window.clearTimeout(portalLoadTimer);
     portalLoadTimer = window.setTimeout(function () { if (token === portalToken && portalId === id) finishPortalLoad(id); }, 5000);
   }
@@ -427,6 +463,7 @@
     if (!state.portalOpen) return;
     var lastId = portalId;
     portalToken += 1;
+    pendingPortalHash = "";
     window.clearTimeout(portalLoadTimer);
     state.portalOpen = false;
     state.portalId = null;
@@ -448,6 +485,17 @@
     setInert(false);
     state.casting = false;
     state.navigating = false;
+    state.zooming = false;
+    state.zoomingId = null;
+    entryToken += 1;
+    clearEntryTimers();
+    if (els.entryZoom) {
+      els.entryZoom.hidden = true;
+      els.entryZoom.setAttribute("aria-hidden", "true");
+      delete els.entryZoom.dataset.phase;
+    }
+    scene.classList.remove("is-zooming");
+    if (els.mapTools) els.mapTools.forEach(function (b) { b.disabled = false; });
     unlockControls();
     document.title = HOME_TITLE;
     if (lastId && regions[lastId]) {
@@ -455,15 +503,15 @@
       select(lastId, { silent: true, noMusic: true });
       setThemeFor(lastId);
       if (mapApi) {
+        if (mapApi.resetView) { try { mapApi.resetView(); } catch (e) {} }
         if (mapApi.setAutoRotate) mapApi.setAutoRotate(!reduce());
-        if (mapApi.focusRegion) mapApi.focusRegion(lastId, 0);
         if (mapApi.setActiveRegion) mapApi.setActiveRegion(lastId);
       }
     }
     if (typeof startStars === "function") startStars();
-    window.scrollTo(0, HOME_SCROLL || 0);
-    scheduleLine();
-    if (els.castBtn) window.setTimeout(function () { try { els.castBtn.focus({ preventScroll: true }); } catch (e) {} }, 40);
+    window.scrollTo(0, 0);
+    var focusEl = lastEntryTrigger || els.shoreButtons.filter(function (b) { return b.getAttribute("data-shore") === lastId; })[0] || els.mapStage;
+    if (focusEl) window.setTimeout(function () { try { focusEl.focus({ preventScroll: true }); } catch (e) {} }, 60);
   }
 
   function onPortalMessage(event) {
@@ -471,25 +519,65 @@
     var data = event.data || {};
     if (data.type === "moonlit:world-theme" && data.id && regions[data.id]) { setThemeFor(data.id); return; }
     if (data.type === "moonlit:link" && data.path) {
-      var m = String(data.path).match(/\/worlds\/([a-z]+)\.html(?:$|[?#])/i);
-      if (m && regions[m[1]]) { switchPortalWorld(m[1], { fromHistory: false }); return; }
+      var path = String(data.path);
+      var hashAt = path.indexOf("#");
+      var hash = hashAt >= 0 ? path.slice(hashAt + 1) : "";
+      var m = path.match(/\/worlds\/([a-z]+)\.html(?:$|[?#])/i);
+      if (m && regions[m[1]]) { switchPortalWorld(m[1], { fromHistory: false, hash: hash }); return; }
       if (data.href) window.location.href = data.href;
     }
   }
 
   function syncPortalFromLocation() {
     var id = embeddedIdFromHash();
+    var hash = "";
+    var st = null;
+    try { st = history.state; } catch (e) {}
     if (isHttp()) {
-      var st = history.state;
       if (st && st.moonlitWorld && regions[st.moonlitWorld]) id = st.moonlitWorld;
       else if (!state.portalOpen) return;
+      hash = st && st.hash ? st.hash : (location.hash && !/^#world\//.test(location.hash) ? location.hash.slice(1) : "");
     } else if (!id && !state.portalOpen) { return; }
     if (id && regions[id]) {
-      if (state.portalOpen) switchPortalWorld(id, { fromHistory: true });
-      else openWorldPortal(id, { fromHistory: true, initial: true });
+      if (state.portalOpen) switchPortalWorld(id, { fromHistory: true, hash: hash });
+      else openWorldPortal(id, { fromHistory: true, initial: true, hash: hash });
     } else if (state.portalOpen) {
       closeWorldPortal();
     }
+  }
+
+  /* Route any same-site link to a world page through the portal so the score
+     never stops. Supports section hashes (e.g. worlds/burundi.html#cv). */
+  function worldTargetFromHref(href) {
+    try {
+      var url = new URL(href, location.href);
+      if (url.protocol !== "file:" && url.origin !== location.origin) return null;
+      var m = url.pathname.match(/\/worlds\/(burundi|india|dubai|ethiopia|london)\.html$/i);
+      if (!m || !regions[m[1]]) return null;
+      return { id: m[1], hash: url.hash ? url.hash.slice(1) : "" };
+    } catch (e) { return null; }
+  }
+
+  function routeWorldHref(href, trigger) {
+    var t = worldTargetFromHref(href);
+    if (!t) return false;
+    beginEntryZoom(t.id, { hash: t.hash, trigger: trigger || null });
+    return true;
+  }
+
+  function initHomeWorldLinks() {
+    document.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (state.overtureOpen) return;
+      var a = event.target.closest ? event.target.closest("a[href]") : null;
+      if (!a) return;
+      var target = a.getAttribute("target");
+      if (target && target !== "_self") return;
+      var t = worldTargetFromHref(a.href);
+      if (!t) return;
+      event.preventDefault();
+      beginEntryZoom(t.id, { hash: t.hash, trigger: a });
+    }, false);
   }
 
   function initPortal() {
@@ -497,6 +585,7 @@
     window.addEventListener("message", onPortalMessage);
     window.addEventListener("popstate", syncPortalFromLocation);
     window.addEventListener("hashchange", syncPortalFromLocation);
+    initHomeWorldLinks();
   }
 
   function initOverture() {
@@ -854,47 +943,37 @@
     if (!window.AtlasMap || !window.WORLD_ATLAS_DATA || !els.mapStage) { mapFailed(); return; }
     try {
       mapApi = window.AtlasMap.init(els.mapStage, {
-        onHover: function (id, point) {
-          if (state.casting || state.navigating || state.touring || state.opening) return;
-          if (id && point) showTooltip(id, point);
-          else hideTooltip();
+        onHover: function (id) {
+          if (!id || !regions[id]) { if (els.status) els.status.textContent = ""; return; }
+          if (els.status) els.status.textContent = regions[id].label + " — " + (regions[id].chapterType || regions[id].note || "") + ". Press Enter on its pin or choose it below to zoom in.";
         },
         onCountryClick: function (id) {
-          if (state.opening || state.touring) skipIntro();
-          if (state.casting || state.navigating) return;
-          if (state.selected !== id) select(id, { silent: true });
-          cast(id);
-        },
-        onCamera: function () {
-          if (!state.casting) scheduleLine();
+          beginEntryZoom(id);
         }
       });
       state.mapReady = true;
-      if (els.mapStage) els.mapStage.setAttribute("aria-busy", "false");
+      if (els.mapStage) {
+        els.mapStage.setAttribute("data-map-ready", "true");
+        els.mapStage.setAttribute("aria-busy", "false");
+      }
       if (els.mapTools) els.mapTools.forEach(function (b) { b.disabled = false; });
       if (els.mapError) els.mapError.hidden = true;
       scene.classList.add("is-map-ready");
-      if (state.selected) mapApi.setActiveRegion(state.selected);
+      if (state.selected && mapApi.setActiveRegion) mapApi.setActiveRegion(state.selected);
       if (window.innerWidth < 760 && mapApi.setLayers) mapApi.setLayers({ labels: false });
       if (mapApi.setAutoRotate) mapApi.setAutoRotate(!reduce());
-      if (els.mapStage) els.mapStage.addEventListener("pointerdown", function () {
-        if (state.opening || state.touring) skipIntro();
-      }, true);
       els.mapTools.forEach(function (btn) {
         btn.addEventListener("click", function () {
           if (!mapApi) return;
           if (btn.hasAttribute("data-map-zoom")) {
             if (btn.getAttribute("data-map-zoom") === "in") mapApi.zoomIn();
             else mapApi.zoomOut();
-          } else {
+          } else if (mapApi.resetView) {
             mapApi.resetView();
           }
-          if (els.status) els.status.textContent = "Globe view adjusted. Drag to spin the globe; the glowing places are clickable.";
+          if (els.status) els.status.textContent = "Globe view adjusted. Drag to revolve; scroll or pinch to zoom; choose a place to fly in.";
         });
       });
-      scheduleLine();
-      window.setTimeout(scheduleLine, 300);
-      window.setTimeout(scheduleLine, 900);
     } catch (err) {
       mapApi = null;
       mapFailed();
@@ -1104,7 +1183,7 @@
           '<h3 class="project-card__title"><a href="./' + esc(p.chapter) + '">' + esc(p.title) + "</a></h3>" +
           '<p class="project-card__blurb">' + esc(p.blurb) + "</p>" +
           '<ul class="project-card__tags">' + tags + "</ul>" +
-          '<div class="project-card__foot"><span class="project-card__stack">' + esc(p.stack || "") + '</span><a class="project-card__link" href="./' + esc(p.chapter) + '">Open field notebook <span aria-hidden="true">→</span></a></div>' +
+          '<div class="project-card__foot"><span class="project-card__stack">' + esc(p.stack || "") + '</span><a class="project-card__link" href="./' + esc(p.chapter) + '">Open project <span aria-hidden="true">→</span></a></div>' +
         "</div></article>";
     }).join("");
 
@@ -1157,14 +1236,14 @@
       paletteEntries.push({
         kind: "Project",
         label: p.shortTitle || p.title,
-        hint: p.kicker || "Field notebook",
+        hint: p.kicker || "Project",
         href: "./" + p.chapter,
         keywords: [p.title, p.kicker, p.blurb, p.stack, (p.tags || []).join(" ")].join(" ")
       });
     });
     [
-      { kind: "Page", label: "About & full CV", hint: "Origin story, principles, CV", href: "./about-burundi.html", keywords: "about cv biography print education skills experience" },
-      { kind: "Page", label: "Printable CV", hint: "A4 print view", href: "./about-burundi.html#cv", keywords: "cv curriculum vitae print resume pdf" },
+      { kind: "Page", label: "About & full CV", hint: "Burundi · about me, principles, CV", href: "./worlds/burundi.html#about", keywords: "about cv biography print education skills experience" },
+      { kind: "Page", label: "Printable CV", hint: "Burundi · A4 print view", href: "./worlds/burundi.html#cv", keywords: "cv curriculum vitae print resume pdf" },
       { kind: "Page", label: "Project index", hint: "Filter all build notebooks", href: "#work", keywords: "projects work portfolio portfolio index" },
       { kind: "Page", label: "How this world was made", hint: "Method, data & credits", href: "#method", keywords: "method natural earth offline accessibility credits" }
     ].forEach(function (e) { paletteEntries.push(e); });
@@ -1234,7 +1313,7 @@
       if (history.replaceState) history.replaceState(null, "", href);
       if (paletteLastFocus && paletteLastFocus.focus) { try { paletteLastFocus.focus(); } catch (e2) {} }
     } else {
-      window.location.href = href;
+      if (!routeWorldHref(href)) window.location.href = href;
     }
   }
   function initPalette() {
@@ -1289,50 +1368,211 @@
   /* ----------------------------------------------------------------------
      Boot
      ---------------------------------------------------------------------- */
+  /* ----------------------------------------------------------------------
+     Round 4 entry — a living globe in space.
+     Zoom in from orbit: fly the camera to the chosen country, rush through
+     clouds, and open the country page underneath. No moon, rod or cast.
+     ---------------------------------------------------------------------- */
+  var entryTimers = [];
+  var entryToken = 0;
+  var lastEntryTrigger = null;
+  var ZOOM_INFO = {
+    burundi: { name: "Nyanza-Lac", kicker: "Home on Lake Tanganyika", sub: "Burundi · About & CV", image: "assets/images/worlds/burundi-hero.webp" },
+    india: { name: "New Delhi & Jaipur", kicker: "Signals that read the room", sub: "India · Embedded systems", image: "assets/images/worlds/india-delhi-hero.webp" },
+    dubai: { name: "Dubai", kicker: "Systems before spectacle", sub: "UAE · Systems & mechatronics", image: "assets/images/worlds/dubai-hero.webp" },
+    ethiopia: { name: "Addis Ababa & Lalibela", kicker: "Small software, deliberately built", sub: "Ethiopia · Software study", image: "assets/images/worlds/ethiopia-hero.webp" },
+    london: { name: "London", kicker: "Where I am now", sub: "UK · Now based here · Unit 4004", image: "assets/images/worlds/london-hero.webp" }
+  };
+
+  function clearEntryTimers() {
+    entryTimers.forEach(function (id) { window.clearTimeout(id); });
+    entryTimers = [];
+  }
+  function entryLater(fn, ms) {
+    var token = entryToken;
+    entryTimers.push(window.setTimeout(function () { if (token === entryToken) fn(); }, ms));
+  }
+  function setEntryZoomCopy(id) {
+    var info = ZOOM_INFO[id] || {};
+    var region = regions[id] || {};
+    if (els.zoomImage) { els.zoomImage.src = info.image || ""; els.zoomImage.alt = ""; }
+    if (els.zoomName) els.zoomName.textContent = info.name || region.label || id;
+    if (els.zoomSub) els.zoomSub.textContent = info.sub || region.chapterType || "";
+    if (els.zoomKicker) els.zoomKicker.textContent = (info.kicker || "Zooming in from orbit") + " · " + (region.label || "");
+  }
+  function finishEntryZoom() {
+    entryToken += 1;
+    clearEntryTimers();
+    state.zooming = false;
+    state.zoomingId = null;
+    scene.classList.remove("is-zooming");
+    scene.setAttribute("aria-busy", "false");
+    if (els.entryZoom) {
+      els.entryZoom.hidden = true;
+      els.entryZoom.setAttribute("aria-hidden", "true");
+      delete els.entryZoom.dataset.phase;
+    }
+    if (els.shoreButtons) els.shoreButtons.forEach(function (b) { b.disabled = false; });
+    if (els.mapTools) els.mapTools.forEach(function (b) { b.disabled = false; });
+  }
+  function cancelEntryZoom() {
+    if (!state.zooming || state.portalOpen) return;
+    finishEntryZoom();
+    state.navigating = false;
+    state.casting = false;
+    if (mapApi && mapApi.resetView) { try { mapApi.resetView(); } catch (e) {} }
+    if (mapApi && mapApi.setAutoRotate) mapApi.setAutoRotate(!reduce());
+    if (mapApi && mapApi.setActiveRegion && state.selected) mapApi.setActiveRegion(state.selected);
+    if (els.status) els.status.textContent = "Zoom cancelled. The globe is back in view.";
+    if (lastEntryTrigger && lastEntryTrigger.focus) { try { lastEntryTrigger.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function beginEntryZoom(id, opts) {
+    opts = opts || {};
+    if (!regions[id] || state.zooming || state.portalOpen) return false;
+    if (!state.mapReady || state.mapError || !mapApi) {
+      openWorldPortal(id, { hash: opts.hash || "" });
+      return false;
+    }
+    var reduced = reduce();
+    lastEntryTrigger = opts.trigger || els.shoreButtons.filter(function (b) { return b.getAttribute("data-shore") === id; })[0] || null;
+    clearEntryTimers();
+    entryToken += 1;
+    var token = entryToken;
+    state.zooming = true;
+    state.zoomingId = id;
+    state.casting = false;
+    state.opening = false;
+    state.touring = false;
+    select(id, { silent: true, noMusic: true });
+    setThemeFor(id);
+    if (window.MoonlitMusic) { try { window.MoonlitMusic.ensurePlaying(); } catch (e) {} }
+    if (window.MoonlitSound) { try { window.MoonlitSound.fx("select"); } catch (e) {} }
+    if (window.scrollY > 2) { try { window.scrollTo(0, 0); } catch (e) {} }
+    scene.classList.add("is-zooming");
+    scene.setAttribute("aria-busy", "true");
+    scene.style.setProperty("--active-rgb", metaFor(id).rgb);
+    if (els.shoreButtons) els.shoreButtons.forEach(function (b) { b.disabled = true; });
+    if (els.mapTools) els.mapTools.forEach(function (b) { b.disabled = true; });
+    if (els.status) els.status.textContent = "Zooming into " + (regions[id].label || id) + " — " + (regions[id].chapterType || "") + ".";
+    setEntryZoomCopy(id);
+    if (reduced) {
+      entryLater(function () { openWorldPortal(id, { hash: opts.hash || "" }); }, 70);
+      return true;
+    }
+    if (els.entryZoom) {
+      els.entryZoom.hidden = false;
+      els.entryZoom.setAttribute("aria-hidden", "true");
+      els.entryZoom.dataset.phase = "dive";
+      window.setTimeout(function () {
+        if (token === entryToken && state.zooming && els.zoomCancel) { try { els.zoomCancel.focus({ preventScroll: true }); } catch (e) {} }
+      }, 40);
+    }
+    entryTimers.push(window.setTimeout(function () {
+      if (token === entryToken && window.MoonlitSound) { try { window.MoonlitSound.fx("cast"); } catch (e) {} }
+    }, 140));
+    if (mapApi && mapApi.flyToRegion) {
+      try {
+        var flight = mapApi.flyToRegion(id, { zoom: window.innerWidth < 760 ? 2.8 : 2.95, duration: 1500 });
+        if (flight && flight.catch) flight.catch(function () {});
+      } catch (e) {}
+    } else if (mapApi && mapApi.focusRegion) {
+      try { mapApi.focusRegion(id, 1300); } catch (e) {}
+    }
+    entryLater(function () { if (els.entryZoom) els.entryZoom.dataset.phase = "clouds"; }, 500);
+    entryLater(function () { if (els.entryZoom) els.entryZoom.dataset.phase = "land"; }, 1220);
+    entryLater(function () { openWorldPortal(id, { hash: opts.hash || "" }); }, 2280);
+    return true;
+  }
+
+  function initEntry() {
+    els.shoreButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-shore");
+        if (id) beginEntryZoom(id, { trigger: btn });
+      });
+      btn.addEventListener("mouseenter", function () {
+        if (state.zooming || state.portalOpen) return;
+        var id = btn.getAttribute("data-shore");
+        if (mapApi && mapApi.setActiveRegion && id) mapApi.setActiveRegion(id);
+        if (window.MoonlitMusic && id) window.MoonlitMusic.preload((regions[id] && regions[id].sound) || id);
+      });
+      btn.addEventListener("focus", function () {
+        var id = btn.getAttribute("data-shore");
+        if (window.MoonlitMusic && id) window.MoonlitMusic.preload((regions[id] && regions[id].sound) || id);
+      });
+      btn.addEventListener("mouseleave", function () {
+        if (state.zooming || state.portalOpen) return;
+        if (state.selected && mapApi && mapApi.setActiveRegion) mapApi.setActiveRegion(state.selected);
+      });
+    });
+    if (els.entryStart) {
+      els.entryStart.addEventListener("click", function () {
+        beginEntryZoom(order[0], { trigger: els.entryStart });
+      });
+    }
+    if (els.zoomCancel) els.zoomCancel.addEventListener("click", cancelEntryZoom);
+    document.addEventListener("keydown", function (event) {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (state.zooming) {
+        if (event.key === "Escape") { event.preventDefault(); cancelEntryZoom(); }
+        return;
+      }
+      if (state.paletteOpen || state.portalOpen) return;
+      var tgt = event.target;
+      if (tgt && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.tagName === "SELECT" || tgt.isContentEditable)) return;
+      if (event.key >= "1" && event.key <= "5") {
+        var idx = parseInt(event.key, 10) - 1;
+        if (order[idx]) { event.preventDefault(); beginEntryZoom(order[idx]); }
+      }
+    });
+    window.addEventListener("pagehide", function () { entryToken += 1; clearEntryTimers(); });
+    window.addEventListener("moonlit:motion", function () {
+      if (state.zooming) return;
+      if (mapApi && mapApi.setAutoRotate) mapApi.setAutoRotate(!reduce());
+    });
+  }
+
   function init() {
     try {
       var icon = document.querySelector('link[rel="icon"]');
       if (icon) icon.href = new URL("assets/images/favicon.svg", HOME_BASE).href;
     } catch (e) {}
     lushColours();
-    initOverture();
-    initPortal();
+    state.entered = true;
+    scene.classList.add("is-entered");
+    scene.setAttribute("data-entered", "true");
     initStars();
+    initPortal();
     initMap();
-    bindDock();
-    bindShortcuts();
+    initEntry();
     initFilters();
     initPalette();
-    initLine();
 
     var params = new URLSearchParams(window.location.search || "");
     var wanted = params.get("shore");
     var initial = wanted && regions[wanted] ? wanted : (order[0] || null);
-    if (initial) select(initial, { silent: true });
+    if (initial) select(initial, { silent: true, noMusic: true });
 
     var hashId = embeddedIdFromHash();
     if (hashId) {
-      scene.classList.add("is-entered");
-      state.entered = true;
-      window.setTimeout(function () { openWorldPortal(hashId, { fromHistory: true, initial: true }); }, 80);
+      window.setTimeout(function () { openWorldPortal(hashId, { fromHistory: true, initial: true }); }, 100);
     }
-    window.addEventListener("pageshow", function () {
-      if (!state.casting) scheduleLine();
-    });
-    window.addEventListener("load", function () { scheduleLine(); });
   }
 
   window.Odyssey = {
     getState: function () {
       return {
         selected: state.selected,
-        casting: state.casting,
+        zooming: state.zooming,
+        zoomingId: state.zoomingId,
+        casting: false,
         navigating: state.navigating,
         entered: state.entered,
-        overtureOpen: state.overtureOpen,
-        opening: state.opening,
-        touring: state.touring,
-        tourStep: state.tourStep,
+        overtureOpen: false,
+        opening: false,
+        touring: false,
+        tourStep: 0,
         portalOpen: state.portalOpen,
         portalId: state.portalId,
         mapReady: state.mapReady,
@@ -1345,8 +1585,8 @@
       };
     },
     select: select,
-    cast: cast,
-    skipIntro: skipIntro,
+    zoomIn: beginEntryZoom,
+    cancelZoom: cancelEntryZoom,
     order: order.slice()
   };
 

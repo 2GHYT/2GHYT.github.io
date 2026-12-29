@@ -1,256 +1,251 @@
 import { test, expect } from "@playwright/test";
-import { track, assertClean, noHorizontalOverflow, scrollAndSettle, ensureScore, revealAll, musicState } from "./helpers.mjs";
+import { track, assertClean, gotoWorld, ensureScore, musicState, noHorizontalOverflow, revealAll, scrollAndSettle } from "./helpers.mjs";
 
-const ORDER = ["burundi", "india", "dubai", "london", "ethiopia"];
-const PREV = { burundi: "ethiopia", india: "burundi", dubai: "india", london: "dubai", ethiopia: "london" };
-const NEXT = { burundi: "india", india: "dubai", dubai: "london", london: "ethiopia", ethiopia: "burundi" };
-const META = {
-  burundi: { h1: "Where every hill", photo: "burundi-hero", photoLicence: "CC BY-SA 4.0", tabs: ["nyanza-lac", "bujumbura"], gallery: 4, artist: "Thomas Ladonne", licence: "CC BY-SA 2.5", shortArtist: "Thomas Ladonne", shortLicence: "CC BY-SA 2.5", video: "hero" },
-  india: { h1: "Every street is", photo: "india-delhi-hero", photoLicence: "CC BY-SA 4.0", tabs: ["delhi", "jaipur"], gallery: 4, artist: "Veena Kinhal", licence: "CC0 1.0", shortArtist: "Veena Kinhal", shortLicence: "CC0", video: "gallery" },
-  dubai: { h1: "Where the desert", photo: "dubai-hero", photoLicence: "CC BY 2.0", tabs: ["dubai", "fahidi"], gallery: 4, artist: "Maya Alkateb", licence: "CC BY 3.0", shortArtist: "traditional Arabic ensemble", shortLicence: "CC BY 3.0", video: "hero" },
-  london: { h1: "A city with", photo: "london-hero", photoLicence: "CC BY 3.0", tabs: ["thames", "greenwich"], gallery: 5, artist: "Gustav Holst", licence: "Public domain", shortArtist: "Holst", shortLicence: "Public domain", video: "gallery" },
-  ethiopia: { h1: "Thirteen months", photo: "ethiopia-hero", photoLicence: "CC BY-SA 4.0", tabs: ["addis", "lalibela"], gallery: 4, artist: "Thomas Ladonne", licence: "CC BY-SA 2.5", shortArtist: "Thomas Ladonne", shortLicence: "CC BY-SA 2.5", video: "gallery" }
+const INFO = {
+  burundi: { h1: "Begin where the route begins", artist: "Poyo Niko", theme: "burundi", galleries: 4, heroVideo: true },
+  india: { h1: "Signals that read the room", artist: "Divine Rhythms Ai3", theme: "india", galleries: 5, heroVideo: true },
+  dubai: { h1: "Systems before spectacle", artist: "Vagrant Verse Licensing", theme: "dubai", galleries: 4, heroVideo: true },
+  ethiopia: { h1: "Small software, deliberately built", artist: "Derash Commission Agent", theme: "ethiopia", galleries: 4, heroVideo: false },
+  london: { h1: "Quiet precision, moving parts", artist: "NOAVRATONE", theme: "london", galleries: 5, heroVideo: false }
 };
 
-async function openWorld(page, id) {
-  await page.goto("/worlds/" + id + ".html", { waitUntil: "load" });
-  await expect(page.locator("body")).toHaveAttribute("data-world", id);
-  await expect(page.locator("h1")).toContainText(META[id].h1);
-  await page.waitForTimeout(500);
-}
-
-async function sharedWorld(page, id, testInfo) {
-  const m = META[id];
+async function shared(page, id, testInfo) {
+  const info = INFO[id];
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1")).toContainText(info.h1);
   await expect(page.locator("[data-sound-toggle]")).toHaveCount(0);
   await expect(page.locator("[data-score-indicator]").first()).toBeVisible();
-  await expect(page.locator("[data-track-credit]")).toContainText(m.shortArtist);
-  await expect(page.locator("[data-track-credit]")).toContainText(m.shortLicence);
-  await expect(page.locator(".world-pager .pager-home")).toHaveAttribute("href", "../index.html#worlds");
-  await expect(page.locator('.world-pager .pager-step[href="' + PREV[id] + '.html"]')).toBeVisible();
-  await expect(page.locator('.world-pager .pager-step[href="' + NEXT[id] + '.html"]')).toBeVisible();
-  expect(await page.locator(".world-rail a").count()).toBe(5);
-  await expect(page.locator('.world-rail a[aria-current="page"]')).toHaveCount(1);
-  await expect(page.locator(".world-about .wa-quote blockquote")).toContainText("Living from Burundi to India, Dubai, and London");
-  await expect.poll(() => page.evaluate(() => window.MoonlitMusic.getState().theme)).toBe(id);
   await expect(page.locator(".world-hero--real")).toHaveCount(1);
   await expect(page.locator(".wh-photo.is-current")).toHaveCount(1);
-  await expect(page.locator(".wh-photo.is-current")).toHaveAttribute("src", new RegExp(m.photo + "\\.webp"));
   expect(await page.locator(".wh-photo.is-current").evaluate((i) => i.complete && i.naturalWidth > 100)).toBe(true);
-  await expect(page.locator(".hero-photo-credit")).toHaveCount(1);
-  await expect(page.locator(".hero-photo-credit")).toContainText(m.photoLicence);
-  await expect(page.locator(".gallery-item")).toHaveCount(m.gallery);
-  await expect(page.locator("[data-place-tab]")).toHaveCount(2);
-  const credit = await page.locator("[data-track-full]").textContent();
-  expect(credit).toContain(m.artist);
-  expect(credit).toContain(m.licence);
-  await expect(page.locator(".world-credit")).toHaveCount(1);
+  await expect(page.locator(".hero-photo-credit")).toContainText(/CC|Public domain|YouTube/i);
+  await expect(page.locator(".hero-photo-credit")).toContainText(/Wikimedia|YouTube/);
+  await expect(page.locator(".gallery-item")).toHaveCount(info.galleries);
+  await expect(page.locator(".gallery-note")).toHaveCount(1);
+  await expect(page.locator(".pf-credit-section")).toHaveCount(1);
+  await expect(page.locator(".pf-credit-card")).toHaveCount(3);
+  const full = await page.locator("[data-track-full]").textContent();
+  expect(full).toContain(info.artist);
+  expect(full).toContain("Used from YouTube by owner direction");
+  await expect(page.locator(".pf-credit-card a[href*='youtube.com']").first()).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("Gitega");
+  await expect(page.locator(".pager-step")).toHaveCount(2);
+  await expect(page.locator(".world-rail a")).toHaveCount(5);
   await noHorizontalOverflow(page);
-  await scrollAndSettle(page, "#gallery", 600);
-  await revealAll(page);
-  await expect.poll(() => page.locator(".gallery-item img").evaluateAll((imgs) => imgs.every((i) => i.complete && i.naturalWidth > 100))).toBe(true);
-  await noHorizontalOverflow(page);
-  if (testInfo.project.name === "desktop") {
-    if (m.video === "hero") {
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(800);
-      await expect.poll(() => page.locator(".wh-video").first().evaluate((v) => !v.paused && v.readyState >= 2), { timeout: 8000 }).toBe(true);
+}
+
+async function videoChecks(page, id, testInfo) {
+  const info = INFO[id];
+  const hero = page.locator(".world-hero .wh-video");
+  if (info.heroVideo) {
+    await expect(hero).toHaveCount(1);
+    if (testInfo.project.name === "desktop") {
+      await expect.poll(() => hero.evaluate((v) => !v.paused && v.readyState >= 2), { timeout: 9000 }).toBe(true);
+      expect(await hero.evaluate((v) => v.muted)).toBe(true);
     } else {
-      await page.locator(".gallery-video").scrollIntoViewIfNeeded();
-      await page.waitForTimeout(1200);
-      await expect.poll(() => page.locator(".gallery-video video").evaluate((v) => !v.paused && v.readyState >= 2), { timeout: 8000 }).toBe(true);
+      expect(await hero.evaluate((v) => v.paused)).toBe(true);
     }
   }
-  await page.evaluate(() => window.scrollTo(0, 0));
-}
-
-async function switchToSecondPlace(page, id) {
-  const tabs = page.locator("[data-place-tab]");
-  const secondId = META[id].tabs[1];
-  await tabs.nth(1).click();
-  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "false");
-  await expect(page.locator("body")).toHaveAttribute("data-place", secondId);
-  await expect(page.locator('[data-place-panel="' + secondId + '"]')).toBeVisible();
-  await expect(page.locator('[data-place-panel="' + META[id].tabs[0] + '"]')).toBeHidden();
-  const img = page.locator('[data-place-panel="' + secondId + '"] img');
-  await expect(img).toHaveJSProperty("complete", true);
-  expect(await img.evaluate((i) => i.naturalWidth)).toBeGreaterThan(100);
-  if (id === "india") {
-    await page.waitForTimeout(1300);
-    await expect(page.locator(".wh-photo.is-current")).toHaveCount(1);
-    await expect(page.locator(".wh-photo.is-current")).toHaveAttribute("src", /india-jaipur-hero\.webp/);
+  const gv = page.locator(".gallery-video .wh-video");
+  if (await gv.count()) {
+    await page.locator(".gallery-video").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
+    if (testInfo.project.name === "desktop") await expect.poll(() => gv.first().evaluate((v) => !v.paused && v.readyState >= 2), { timeout: 9000 }).toBe(true);
   }
 }
 
-test.describe("The five worlds — real media, places, rituals, score and navigation", () => {
-  test("Burundi — Nyanza-Lac home, Bujumbura second, ingoma pads, hero lake video and CV link", async ({ page }, testInfo) => {
+test.describe("Portfolio worlds — About/CV and the four projects", () => {
+  test("Burundi = About me + CV: Nyanza-Lac home, printable CV, no Gitega, gallery + lake film + Iwacu", async ({ page }, testInfo) => {
     const errors = track(page);
-    await openWorld(page, "burundi");
-    await sharedWorld(page, "burundi", testInfo);
-    await expect(page.locator("body")).toHaveAttribute("data-place", "nyanza-lac");
-    await expect(page.locator('[data-place-tab="nyanza-lac"]')).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator("body")).toContainText("Nyanza-Lac is home");
-    await expect(page.locator("body")).not.toContainText("Gitega");
-    await expect(page.locator(".culture-card")).toHaveCount(3);
-    await expect(page.locator(".play-card--burundi [data-drum-pad]")).toHaveCount(4);
+    await gotoWorld(page, "burundi");
+    await shared(page, "burundi", testInfo);
+    await expect(page.locator("#about")).toContainText("Home is Nyanza-Lac.");
+    await expect(page.locator(".pf-home-pill")).toContainText("Nyanza-Lac");
+    await expect(page.locator("blockquote.pf-bio")).toContainText("Living from Burundi to India, Dubai, and London");
+    await expect(page.locator(".pf-principle")).toHaveCount(3);
+    await expect(page.locator("#cv .pf-cv-sheet")).toBeVisible();
+    await expect(page.locator(".pf-cv-sheet")).toContainText("Pearson BTEC Level 4 HNC / HTQ in General Engineering");
+    await expect(page.locator(".pf-cv-sheet")).toContainText("UK Engineering Degree Apprenticeship");
+    await expect(page.locator(".pf-cv-sheet")).toContainText("github.com/2GHYT");
+    await expect(page.locator(".pf-cv-builds li")).toHaveCount(4);
+    await expect(page.locator('.pf-cv-builds a[href="india.html#work"]')).toHaveCount(1);
+    await expect(page.locator('.pf-cv-builds a[href="dubai.html#work"]')).toHaveCount(1);
+    await expect(page.locator('.pf-cv-builds a[href="ethiopia.html#work"]')).toHaveCount(1);
+    await expect(page.locator('.pf-cv-builds a[href="london.html#work"]')).toHaveCount(1);
+    await expect(page.locator("#cv")).toContainText("Placeholder");
+    await expect(page.locator(".world-lead")).toContainText("Nyanza-Lac");
+    await expect(page.locator(".pf-cta-band")).toContainText("Now based in London");
 
-    await page.locator(".world-menu summary").click();
-    await expect(page.locator(".world-menu")).toHaveJSProperty("open", true);
-    await expect(page.locator(".world-menu .wm-link")).toHaveCount(5);
-    await page.keyboard.press("Escape");
-    await expect(page.locator(".world-menu")).toHaveJSProperty("open", false);
+    // print button + print-only CV
+    await page.evaluate(() => { window.__printCalls = 0; window.print = () => { window.__printCalls += 1; }; });
+    await page.locator("[data-print-cv]").click();
+    await expect.poll(() => page.evaluate(() => window.__printCalls)).toBe(1);
+    await page.emulateMedia({ media: "print" });
+    await page.waitForTimeout(250);
+    const print = await page.evaluate(() => ({
+      cv: getComputedStyle(document.querySelector("#cv")).display,
+      about: getComputedStyle(document.querySelector("#about")).display,
+      hero: getComputedStyle(document.querySelector(".world-hero")).display,
+      gallery: getComputedStyle(document.querySelector("#gallery")).display,
+      footer: getComputedStyle(document.querySelector(".moon-footer")).display,
+      toolbar: getComputedStyle(document.querySelector(".pf-cv-top")).display
+    }));
+    expect(print.cv).toBe("block");
+    expect(print.about).toBe("none");
+    expect(print.hero).toBe("none");
+    expect(print.gallery).toBe("none");
+    expect(print.footer).toBe("none");
+    expect(print.toolbar).toBe("none");
+    await page.emulateMedia({ media: "screen" });
 
-    await switchToSecondPlace(page, "burundi");
-    await expect(page.locator(".place-panel.is-active")).toContainText("The city that looks out across the water.");
-    await ensureScore(page);
-    await expect.poll(async () => (await musicState(page)).playing).toBe(true);
+    const pre = await musicState(page);
+    if (!pre.playing) await expect(page.locator("[data-music-nudge]")).toBeVisible();
+    await ensureScore(page, "world");
+    const m = await musicState(page);
+    expect(m.theme).toBe("burundi");
+    expect(m.playing).toBe(true);
+    expect(m.volume).toBeLessThanOrEqual(0.28);
+    expect(m.volume).toBeGreaterThan(0.15);
     await expect(page.locator("[data-music-nudge]")).toBeHidden();
+    await expect(page.locator(".hero-soundnote")).toContainText("Poyo Niko");
+    await expect(page.locator(".hero-photo-credit")).toContainText("G_MzoSPMi08");
 
-    await scrollAndSettle(page, "[data-drum-widget]", 800);
-    await page.locator('[data-drum-pad="low"]').click();
-    await expect(page.locator("[data-drum-status]")).toContainText("Low drum");
-    await page.locator("[data-drum-loop]").click();
-    await expect(page.locator("[data-drum-loop]")).toContainText("Stop the pattern");
-    await expect(page.locator("[data-drum-loop]")).toHaveAttribute("aria-pressed", "true");
-    await page.waitForTimeout(450);
-    await page.locator("[data-drum-loop]").click();
-    await expect(page.locator("[data-drum-loop]")).toContainText("Play the 12-pulse pattern");
-    await expect(page.locator('.world-about a[href="../about-burundi.html"]').first()).toBeVisible();
+    await revealAll(page);
+    await videoChecks(page, "burundi", testInfo);
+    await expect.poll(() => page.locator(".gallery-item img").evaluateAll((imgs) => imgs.every((i) => i.complete && i.naturalWidth > 100))).toBe(true);
+    await noHorizontalOverflow(page);
     assertClean(errors);
   });
 
-  test("India — Delhi ↔ Jaipur real-photo hero switch, block-print wall, field notebook link and gallery video", async ({ page }, testInfo) => {
+  test("India: embedded build inside the page — pinout table, code tabs + copy, four prototypes, hero & gallery video", async ({ page }, testInfo) => {
     const errors = track(page);
-    await openWorld(page, "india");
-    await sharedWorld(page, "india", testInfo);
-    await expect(page.locator(".wh-photo")).toHaveCount(2);
-    await expect(page.locator('[data-place-tab="delhi"]')).toHaveAttribute("aria-selected", "true");
-    await switchToSecondPlace(page, "india");
-    await expect(page.locator("body")).toHaveAttribute("data-place", "jaipur");
-    await expect(page.locator(".culture-card")).toHaveCount(3);
-    await ensureScore(page);
-    await expect.poll(async () => (await musicState(page)).playing).toBe(true);
-
-    await scrollAndSettle(page, "[data-print-widget]", 700);
-    const cells = page.locator(".print-cell");
-    await expect(cells).toHaveCount(28);
-    await expect(cells.nth(0)).toHaveAttribute("data-motif", "0");
-    await page.locator('[data-print-colour="1"]').click();
-    await expect(page.locator('[data-print-colour="1"]')).toHaveAttribute("aria-pressed", "true");
-    await cells.nth(0).click();
-    await expect(cells.nth(0)).toHaveAttribute("data-motif", "1");
-    await expect(cells.nth(0)).toHaveAttribute("data-tone", "1");
-    await expect.poll(() => cells.nth(0).locator("svg use").count()).toBe(1);
-    await cells.nth(0).click();
-    await expect(cells.nth(0)).toHaveAttribute("data-motif", "2");
-    await page.locator("[data-print-clear]").click();
-    await expect(page.locator('.print-cell:not([data-motif="0"])')).toHaveCount(0);
-    await page.locator("[data-print-random]").click();
-    expect(await page.locator('.print-cell:not([data-motif="0"])').count()).toBeGreaterThan(3);
-
-    await expect(page.locator('.world-work a[href="../projects/india-chapter.html"]').first()).toBeVisible();
-    await scrollAndSettle(page, "#work", 700);
-    const plate = page.locator(".work-feature__media img");
-    await expect(plate).toHaveJSProperty("complete", true);
-    expect(await plate.evaluate((img) => img.naturalWidth)).toBeGreaterThan(200);
+    await gotoWorld(page, "india");
+    await shared(page, "india", testInfo);
+    await expect(page.locator('a[href^="../projects/"], a[href^="projects/"]')).toHaveCount(0);
+    await expect(page.locator("#work")).toContainText("Ultrasonic proximity");
+    await expect(page.locator("#pinout tbody tr")).toHaveCount(6);
+    await expect(page.locator("#pinout")).toContainText("30 cm and 60 cm");
+    await expect(page.locator("#flow .pf-step")).toHaveCount(4);
+    await expect(page.locator(".pf-proto")).toHaveCount(4);
+    await expect(page.locator("[data-code-viewer]")).toHaveCount(1);
+    const tabs = page.locator("[data-code-tab]");
+    await expect(tabs).toHaveCount(3);
+    await expect(page.locator("#panel-sketch")).toBeVisible();
+    await tabs.nth(1).click();
+    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+    await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "false");
+    await expect(page.locator("#panel-pins")).toBeVisible();
+    await expect(page.locator("#panel-sketch")).toBeHidden();
+    await page.locator("[data-copy-code]").click();
+    await expect(page.locator("[data-copy-status]")).toContainText(/copied|Clipboard unavailable/i);
+    await page.locator("#flow").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    await expect(page.locator(".hero-photo-credit")).toContainText("35npVaFGHMY");
+    await ensureScore(page, "world");
+    const m = await musicState(page);
+    expect(m.theme).toBe("india");
+    expect(m.volume).toBeLessThanOrEqual(0.28);
+    await expect(page.locator(".hero-soundnote")).toContainText("Divine Rhythms Ai3");
+    await revealAll(page);
+    await videoChecks(page, "india", testInfo);
+    await expect.poll(() => page.locator(".gallery-item img").evaluateAll((imgs) => imgs.every((i) => i.complete && i.naturalWidth > 100))).toBe(true);
+    await noHorizontalOverflow(page);
     assertClean(errors);
   });
 
-  test("Dubai — real skyline hero video, three-cup gahwa, Al Fahidi switch and concept notebook", async ({ page }, testInfo) => {
+  test("UAE: self-balancing cup-carrier systems concept — architecture table, TBD honesty, skyline film + Oud", async ({ page }, testInfo) => {
     const errors = track(page);
-    await openWorld(page, "dubai");
-    await sharedWorld(page, "dubai", testInfo);
-    await expect(page.locator(".culture-card")).toHaveCount(3);
-    await ensureScore(page);
-    await expect.poll(async () => (await musicState(page)).playing).toBe(true);
-    await switchToSecondPlace(page, "dubai");
-    await expect(page.locator("body")).toHaveAttribute("data-place", "fahidi");
-    await expect(page.locator(".place-panel.is-active")).toContainText("Al Fahidi");
-
-    await scrollAndSettle(page, "[data-pour-widget]", 700);
-    const btn = page.locator("[data-pour-btn]");
-    await btn.click();
-    await expect(page.locator(".pour-cup.is-full")).toHaveCount(1);
-    await expect(page.locator("[data-pour-round]")).toContainText("Cup one");
-    await expect(btn).toHaveText("Pour the second cup");
-    await btn.click();
-    await expect(page.locator(".pour-cup.is-full")).toHaveCount(2);
-    await btn.click();
-    await expect(page.locator(".pour-cup.is-full")).toHaveCount(3);
-    await expect(page.locator("[data-pour-round]")).toContainText("Cup three");
-    await expect(btn).toHaveText("Refill the dallah");
-    await btn.click();
-    await expect(page.locator(".pour-cup.is-full")).toHaveCount(0);
-    await expect(btn).toHaveText("Pour the first cup");
-
-    await expect(page.locator('.world-work a[href="../projects/dubai-chapter.html"]').first()).toBeVisible();
-    await expect(page.locator(".world-work")).toContainText("Concept template only");
+    await gotoWorld(page, "dubai");
+    await shared(page, "dubai", testInfo);
+    await expect(page.locator("h1")).toContainText("Systems before spectacle");
+    await expect(page.locator("body")).toContainText("United Arab Emirates");
+    await expect(page.locator("#work")).toContainText("Self-balancing");
+    await expect(page.locator("#architecture tbody tr")).toHaveCount(5);
+    await expect(page.locator("#architecture")).toContainText("Sensing & control");
+    await expect(page.locator("#architecture")).toContainText("TBD");
+    await expect(page.locator("#next")).toContainText("3D viewer slot");
+    await expect(page.locator("#next")).toContainText("FreeCAD export pending");
+    await expect(page.locator("#work")).toContainText("No measured performance");
+    await expect(page.locator("#next a[href='london.html#work']")).toHaveCount(1);
+    await ensureScore(page, "world");
+    const m = await musicState(page);
+    expect(m.theme).toBe("dubai");
+    expect(m.volume).toBeLessThanOrEqual(0.28);
+    await expect(page.locator(".hero-soundnote")).toContainText("Vagrant Verse Licensing");
+    await revealAll(page);
+    await videoChecks(page, "dubai", testInfo);
+    await expect.poll(() => page.locator(".gallery-item img").evaluateAll((imgs) => imgs.every((i) => i.complete && i.naturalWidth > 100))).toBe(true);
+    await noHorizontalOverflow(page);
     assertClean(errors);
   });
 
-  test("London — weather switch, Greenwich, rain photo, five-frame gallery, river video and capsule links", async ({ page }, testInfo) => {
+  test("Ethiopia: software study in two tracks — Python CLI, Godot 2D, copyable code, coffee film + Beset", async ({ page }, testInfo) => {
     const errors = track(page);
-    await openWorld(page, "london");
-    await sharedWorld(page, "london", testInfo);
-    await expect(page.locator("h1")).toContainText("A city with");
-    await expect(page.locator(".culture-card")).toHaveCount(3);
-    await expect(page.locator(".hero-rain i")).toHaveCount(3);
-    await expect(page.locator("body")).toHaveAttribute("data-weather", "drizzle");
-    await expect(page.locator(".gallery-item--e")).toHaveCount(1);
-    await expect(page.locator(".gallery-item--e figcaption")).toContainText("Ludgate Hill in the rain");
-    await ensureScore(page);
-    await expect.poll(async () => (await musicState(page)).playing).toBe(true);
-    await switchToSecondPlace(page, "london");
-    await expect(page.locator("body")).toHaveAttribute("data-place", "greenwich");
-
-    await scrollAndSettle(page, "[data-weather-widget]", 700);
-    await page.locator('[data-weather-set="downpour"]').click();
-    await expect(page.locator("body")).toHaveAttribute("data-weather", "downpour");
-    await expect(page.locator('[data-weather-set="downpour"]')).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("[data-weather-status]")).toContainText("Downpour");
-    await page.locator('[data-weather-set="clear"]').click();
-    await expect(page.locator("body")).toHaveAttribute("data-weather", "clear");
-    await expect(page.locator("[data-weather-status]")).toContainText("Clearing");
-    await page.locator('[data-weather-set="drizzle"]').click();
-    await expect(page.locator("body")).toHaveAttribute("data-weather", "drizzle");
-
-    await expect(page.locator('.world-work a[href="../projects/london-chapter.html"]').first()).toBeVisible();
-    await expect(page.locator('.world-work a[href="../projects/london-chapter.html#demo"]').first()).toBeVisible();
-    await expect(page.locator(".world-work")).toContainText("not lab data");
+    await gotoWorld(page, "ethiopia");
+    await shared(page, "ethiopia", testInfo);
+    await expect(page.locator("h1")).toContainText("Small software, deliberately built");
+    await expect(page.locator("#python")).toContainText("Boring commands, clean seams");
+    await expect(page.locator("#godot")).toContainText("Movement as a system");
+    await expect(page.locator("[data-code-viewer]")).toHaveCount(2);
+    await expect(page.locator("[data-code-tab]")).toHaveCount(4);
+    await expect(page.locator("[data-code-viewer]").first()).toContainText("inventory.py");
+    await expect(page.locator("[data-code-viewer]").nth(1)).toContainText("player.gd");
+    await expect(page.locator("#python .pf-step")).toHaveCount(3);
+    await expect(page.locator("#next")).toContainText("Show the work");
+    await expect(page.locator("#next")).toContainText("Draft links — none live yet");
+    await expect(page.locator("#work")).toContainText("Study in progress");
+    await expect(page.locator("#work")).not.toContainText("projects/");
+    await ensureScore(page, "world");
+    const m = await musicState(page);
+    expect(m.theme).toBe("ethiopia");
+    expect(m.volume).toBeLessThanOrEqual(0.28);
+    await expect(page.locator(".hero-soundnote")).toContainText("Derash Commission Agent");
+    await revealAll(page);
+    await videoChecks(page, "ethiopia", testInfo);
+    await expect.poll(() => page.locator(".gallery-item img").evaluateAll((imgs) => imgs.every((i) => i.complete && i.naturalWidth > 100))).toBe(true);
+    await noHorizontalOverflow(page);
     assertClean(errors);
   });
 
-  test("Ethiopia — buna three rounds, Lalibela switch, coffee-roast video, open notebook and no fabricated project", async ({ page }, testInfo) => {
+  test("UK / London: now based here — Unit 4004 inside the page with BOM, plates and the interactive schematic demo; British countryside score", async ({ page }, testInfo) => {
     const errors = track(page);
-    await openWorld(page, "ethiopia");
-    await sharedWorld(page, "ethiopia", testInfo);
-    await expect(page.locator("h1")).toContainText("Thirteen months");
-    await expect(page.locator(".world-script")).toContainText("ኢትዮጵያ");
-    await expect(page.locator(".culture-card")).toHaveCount(4);
-    await expect(page.locator("#work .work-feature__media")).toHaveCount(0);
-    await expect(page.locator("#work")).toContainText("no engineering build pinned here yet");
-    await ensureScore(page);
-    await expect.poll(async () => (await musicState(page)).playing).toBe(true);
-    await switchToSecondPlace(page, "ethiopia");
-    await expect(page.locator("body")).toHaveAttribute("data-place", "lalibela");
+    await gotoWorld(page, "london");
+    await shared(page, "london", testInfo);
+    await expect(page.locator("h1")).toContainText("Quiet precision, moving parts");
+    await expect(page.locator(".world-lead")).toContainText("I’m based in London now");
+    await expect(page.locator(".world-facts")).toContainText("London, UK");
+    await expect(page.locator("#work")).toContainText("Unit 4004");
+    await expect(page.locator("#rig .pf-lead")).toHaveCount(3);
+    await expect(page.locator("#plates .pf-plate")).toHaveCount(3);
+    await expect(page.locator("#specs tbody tr")).toHaveCount(6);
+    await expect(page.locator("#specs")).toContainText("300 mm × 200 mm");
+    await expect(page.locator("#specs")).toContainText("Samsung Galaxy A25");
+    await expect(page.locator("#specs")).toContainText("Draft BOM");
+    await expect(page.locator("#demo")).toContainText("Interactive Schematic Demo — not lab data");
+    await expect(page.locator("[data-capsule-sim]")).toBeVisible();
+    await ensureScore(page, "world");
+    const m = await musicState(page);
+    expect(m.theme).toBe("london");
+    expect(m.volume).toBeLessThanOrEqual(0.28);
+    await expect(page.locator(".hero-soundnote")).toContainText("NOAVRATONE");
 
-    await scrollAndSettle(page, "[data-pour-widget]", 700);
-    const btn = page.locator("[data-pour-btn]");
-    await btn.click();
-    await expect(page.locator(".pour-cup.is-full")).toHaveCount(1);
-    await expect(page.locator("[data-pour-round]")).toContainText("Abol");
-    await btn.click();
-    await expect(page.locator(".pour-cup.is-full")).toHaveCount(2);
-    await expect(page.locator("[data-pour-round]")).toContainText("Tona");
-    await btn.click();
-    await expect(page.locator(".pour-cup.is-full")).toHaveCount(3);
-    await expect(page.locator("[data-pour-round]")).toContainText("Baraka");
-    await expect(btn).toHaveText("Begin again");
-    await expect(page.locator("[data-pour-status]")).toContainText(/baraka/i);
-    await expect(page.locator(".gallery-video")).toContainText("Buna, over the coals.");
+    await page.locator("#demo").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await expect(page.locator(".sim__controls [data-sim-action]")).toHaveCount(4);
+    await page.locator('[data-sim-action="good"]').click();
+    await expect.poll(async () => (await page.locator('[data-sim-count="good"]').textContent()).trim(), { timeout: 8000 }).toBe("1");
+    await expect(page.locator("[data-sim-status]")).toContainText("simulation only");
+    await page.locator('[data-sim-action="reset"]').click();
+    await expect.poll(async () => (await page.locator('[data-sim-count="total"]').textContent()).trim()).toBe("0");
+    await page.locator('[data-sim-action="auto"]').click();
+    await expect.poll(async () => (await page.locator('[data-sim-count="total"]').textContent()).trim(), { timeout: 25000 }).toBe("5");
+    await expect.poll(async () => (await page.locator("[data-sim-status]").textContent()) || "", { timeout: 25000 }).toMatch(/Auto-run (5 \/ 5|complete — 5)/);
+    await page.locator('[data-sim-action="reset"]').click();
 
-    expect(await page.locator(".work-board__links a").count()).toBe(4);
-    await expect(page.locator('.world-work a[href="../index.html#work"]').first()).toBeVisible();
+    await revealAll(page);
+    await videoChecks(page, "london", testInfo);
+    await expect.poll(() => page.locator(".gallery-item img").evaluateAll((imgs) => imgs.every((i) => i.complete && i.naturalWidth > 100))).toBe(true);
+    await noHorizontalOverflow(page);
     assertClean(errors);
   });
 });

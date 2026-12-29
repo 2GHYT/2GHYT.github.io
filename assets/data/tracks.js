@@ -1,73 +1,75 @@
-/* The Moonlit Route — six real recordings, openly licensed, always on.
-   Files live in assets/audio/ (MP3 128 kbps from the scout's loop-ready masters:
-   loudness-matched ≈ -18.3 LUFS, dead air trimmed, fades baked; looped by <audio loop>).
-   Engine: js/music.js. Every track carries an exact credit + licence + source.
-   Edits (trim, fade, loudness, 128 kbps transcode) are noted per track. */
+/* The Moonlit Route — six themes, five user-directed YouTube recordings, always on.
+   Files live in assets/audio/ as loop-ready MP3 excerpts (128 kbps CBR, 44.1 kHz stereo;
+   ≈ −18.0 LUFS integrated; 2 s fade-in, 2.5 s fade-out; 90–120 s), played by <audio loop>.
+   Engine: js/music.js. Every theme carries its credit, source and honest rights note.
+   These are NOT open-licence assets: each recording remains © its creator and is used
+   from YouTube at the site owner's direction; verify reuse/re-distribution permission
+   with the rights holder before redistributing. */
 window.MOONLIT_TRACKS = {
   "moon": {
-    "file": "moon.mp3",
-    "title": "Clair de lune (from Suite bergamasque)",
-    "artist": "Claude Debussy · Laurens Goedhart, piano",
-    "licence": "CC BY 3.0 (recording)",
-    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
-    "source": "https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg",
-    "creditShort": "Clair de lune · Debussy / Laurens Goedhart · CC BY 3.0",
-    "note": "Composition public domain; Goedhart's recording CC BY 3.0. Loop-ready edit: trimmed, faded, loudness-matched, 128 kbps.",
-    "volume": 0.7
+    "file": "iwacu.mp3",
+    "title": "Iwacu",
+    "artist": "Poyo Niko · Burundi traditional instrumental",
+    "licence": "Used from YouTube by owner direction",
+    "licenseUrl": "https://www.youtube.com/watch?v=fJXvN0RL7qw",
+    "source": "https://www.youtube.com/watch?v=fJXvN0RL7qw",
+    "creditShort": "Iwacu · Poyo Niko",
+    "note": "Entry / moon theme and Burundi theme. Burundi traditional instrumental “Iwacu” by Poyo Niko, used from YouTube at the owner’s direction — not an open licence; all rights remain with the creator. Loop-ready excerpt 12–132 s, faded, loudness-matched to −18 LUFS, 128 kbps.",
+    "volume": 0.28
   },
   "burundi": {
-    "file": "burundi.mp3",
-    "title": "Burundi Cithar",
-    "artist": "Traditional Burundian recording · Thomas Ladonne (taper)",
-    "licence": "CC BY-SA 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
-    "source": "https://archive.org/details/ThomasLadonne_Burundi_Traditional",
-    "creditShort": "Burundi Cithar · Thomas Ladonne (taper) · CC BY-SA 2.5",
-    "note": "From Africa – Burundi – Traditional (2002); Cithara_Burundi_1. Loop-ready edit (trim, fade, loudness, 128 kbps) is shared under CC BY-SA 2.5.",
-    "volume": 0.68
+    "file": "iwacu.mp3",
+    "title": "Iwacu",
+    "artist": "Poyo Niko · Burundi traditional instrumental",
+    "licence": "Used from YouTube by owner direction",
+    "licenseUrl": "https://www.youtube.com/watch?v=fJXvN0RL7qw",
+    "source": "https://www.youtube.com/watch?v=fJXvN0RL7qw",
+    "creditShort": "Iwacu · Poyo Niko",
+    "note": "Burundi theme; shares this file and recording with the moon/entry theme (the music engine may alias the two). Burundi traditional instrumental “Iwacu” by Poyo Niko, used from YouTube at the owner’s direction — not an open licence; all rights remain with the creator. Loop-ready excerpt 12–132 s, −18 LUFS, 128 kbps.",
+    "volume": 0.28
   },
   "india": {
-    "file": "india.mp3",
-    "title": "Haratanaya Sree",
-    "artist": "Veena Kinhal (veena) · Tribute to Veena Raja Rao",
-    "licence": "CC0 1.0",
-    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-    "source": "https://commons.wikimedia.org/wiki/File:Veena_Kinhal_-_01_-_Haratanaya_Sree.ogg",
-    "creditShort": "Haratanaya Sree · Veena Kinhal, veena · CC0",
-    "note": "Carnatic veena; from Tribute to Veena Raja Rao (2009), Free Music Archive / Wikimedia Commons. CC0 1.0; credit given as courtesy. Loop-ready edit.",
-    "volume": 0.64
+    "file": "india-classical.mp3",
+    "title": "No Lyric No Noise Just Peace — Indian Classical Instrumental Fusion, Part 28",
+    "artist": "Divine Rhythms Ai3",
+    "licence": "Used from YouTube by owner direction",
+    "licenseUrl": "https://www.youtube.com/watch?v=CnVKrQdCzNc",
+    "source": "https://www.youtube.com/watch?v=CnVKrQdCzNc",
+    "creditShort": "Indian Classical Fusion · Divine Rhythms Ai3",
+    "note": "YouTube upload titled “No Lyric No Noise Just Peace | Indian Classical Instrumental Fusion Part 28 | Relaxing Music 2026”; the uploader describes sitar, tabla, violin and bansuri over modern beats. Used from YouTube at the owner’s direction — not an open licence; all rights remain with the creator. Excerpt 110–210 s, faded, −18 LUFS, 128 kbps.",
+    "volume": 0.26
   },
   "dubai": {
-    "file": "dubai.mp3",
-    "title": "Hijaz medley — Dulab Hijaz · Foq El Nakhal · Hali Hali Hal",
-    "artist": "Maya Alkateb & Maria T. (vocals), Tiffany S. (oud), Kathleen Kuo (violin), Shaun Williams (riqq), Dena El Saffar (violin), Tim Moore (dumbek)",
-    "licence": "CC BY 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
-    "source": "https://commons.wikimedia.org/wiki/File:Hijaz_medley-_Dulab_Hijaz,_Foq_El_Nakhal,_Hali_Hali_Hal.webm",
-    "creditShort": "Hijaz medley · traditional Arabic ensemble · CC BY 3.0",
-    "note": "Live at the Archives of Traditional Music, Indiana University, 31 Jan 2014; video by tsimbl. Levantine/Egyptian Hijaz repertoire with vocals — a traditional Arabic ensemble recording, not Emirati-specific. Loop-ready edit (audio excerpt, fade, loudness, 128 kbps).",
-    "volume": 0.64
-  },
-  "london": {
-    "file": "london.mp3",
-    "title": "Second Suite in F for Military Band — I. March: Morris dance, Swansea Town, Claudy Banks",
-    "artist": "Gustav Holst · 553rd United States Air National Guard Band of the Northeast · Major Patrick M. Jones, conductor",
-    "licence": "Public domain (US Government performance and recording; Holst composition public domain)",
-    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-    "source": "https://commons.wikimedia.org/wiki/File:Second_Suite_in_F_for_Military_Band_-_I._March,_Morris_dance,_Swansea_Town,_Claudy_Banks_-_United_States_Air_National_Guard_Band_of_the_Northeast.mp3",
-    "creditShort": "Second Suite in F, I. March · Holst / 553rd US ANG Band · Public domain",
-    "note": "From Golden Anniversary (1992); US Air Force public-domain recording. English folk tunes (Morris dance, Swansea Town, Claudy Banks). Loop-ready edit.",
-    "volume": 0.6
+    "file": "uae-oud.mp3",
+    "title": "United Arab Emirates — Oud (Traditional Music) | Traditional Music of the UAE (Country#92)",
+    "artist": "Vagrant Verse Licensing",
+    "licence": "Used from YouTube by owner direction",
+    "licenseUrl": "https://www.youtube.com/watch?v=gvrbMN6aifM",
+    "source": "https://www.youtube.com/watch?v=gvrbMN6aifM",
+    "creditShort": "UAE Oud · Vagrant Verse Licensing",
+    "note": "The uploader describes its music as original, inspired by Emirati traditional instrumental music (oud, darbuka, frame drum) — not a field recording. Used from YouTube at the owner’s direction — not an open licence; all rights remain with the creator. Excerpt 12–132 s, faded, −18 LUFS, 128 kbps.",
+    "volume": 0.28
   },
   "ethiopia": {
-    "file": "ethiopia.mp3",
-    "title": "David's Harp",
-    "artist": "Traditional Ethiopian recording · Thomas Ladonne (taper)",
-    "licence": "CC BY-SA 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
-    "source": "https://archive.org/details/ThomasLadonne_Ethiopia_Traditional",
-    "creditShort": "David's Harp · Thomas Ladonne (taper) · CC BY-SA 2.5",
-    "note": "From Africa – Ethiopia – Traditional (2002); Davids_Harp_Ethiopia. Loop-ready edit (trim, fade, loudness, 128 kbps) is shared under CC BY-SA 2.5.",
-    "volume": 0.68
+    "file": "ethiopia-beset.mp3",
+    "title": "Best of Beset Ethiopian classical music",
+    "artist": "Derash Commission Agent",
+    "licence": "Used from YouTube by owner direction",
+    "licenseUrl": "https://www.youtube.com/watch?v=CaBHVdhZ9ng",
+    "source": "https://www.youtube.com/watch?v=CaBHVdhZ9ng",
+    "creditShort": "Best of Beset · Derash Commission Agent",
+    "note": "Compilation-style YouTube upload with no description; used from YouTube at the owner’s direction — not an open licence; all rights remain with the creator. Excerpt 218–308 s (the calmer second half, after the silent break at ≈200–212 s), faded, −18 LUFS, 128 kbps.",
+    "volume": 0.28
+  },
+  "london": {
+    "file": "uk-countryside.mp3",
+    "title": "British Countryside | Traditional UK Folk Instrumental Music for Relaxing | No Copyright",
+    "artist": "NOAVRATONE",
+    "licence": "Used from YouTube by owner direction",
+    "licenseUrl": "https://www.youtube.com/watch?v=9ZKb3DyOICI",
+    "source": "https://www.youtube.com/watch?v=9ZKb3DyOICI",
+    "creditShort": "British Countryside · NOAVRATONE",
+    "note": "The upload title says “No Copyright”, but no licence deed or terms were verified — treated as a user-directed YouTube recording, not an open licence; all rights remain with the uploader. Uploader lists fiddle, Celtic harp, acoustic guitar, concertina and tin whistle. Excerpt 21–111 s, faded, −18 LUFS, 128 kbps.",
+    "volume": 0.26
   }
 };

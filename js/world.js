@@ -451,6 +451,23 @@
         var h = document.querySelector("h1");
         if (h) { h.setAttribute("tabindex", "-1"); try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } }
       }
+      if (data.type === "moonlit:scroll") {
+        var raw = String(data.hash || "").replace(/^#/, "");
+        var target = raw ? document.getElementById(raw) : null;
+        if (!target) {
+          // Support "section" or a link's hash that lands on another id.
+          try { target = raw ? document.querySelector('[name="' + raw.replace(/"/g, "") + '"]') : null; } catch (e) {}
+        }
+        if (target) {
+          try { target.scrollIntoView({ block: "start", behavior: "auto" }); } catch (e) { target.scrollIntoView(); }
+          var heading = target.querySelector("h1, h2, h3, [tabindex]") || target;
+          try { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); } catch (e) {}
+        } else if (raw === "") {
+          window.scrollTo(0, 0);
+          var top = document.querySelector("h1");
+          if (top) { top.setAttribute("tabindex", "-1"); try { top.focus({ preventScroll: true }); } catch (e) {} }
+        }
+      }
     });
   }
 

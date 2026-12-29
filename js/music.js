@@ -19,7 +19,9 @@
   var STORE = "moonlit-score-v1:";
   var FADE_IN = 1250;
   var CROSSFADE = 800;
-  var TARGET_VOLUME = 0.58;
+  // Background level: deliberately quiet — the score should sit under reading,
+  // conversation and video. No track may exceed this cap.
+  var TARGET_VOLUME = 0.27;
 
   /* Embedded world (opened inside the homepage portal): the parent page owns
      the single, uninterrupted recording. The child never starts a second score;
@@ -96,6 +98,7 @@
     });
     return {
       theme: state.theme,
+      volume: a ? Number(a.volume.toFixed(3)) : 0,
       playing: playing,
       anyPlaying: anyPlaying,
       blocked: state.blocked,
@@ -170,7 +173,7 @@
       state.ready = true;
       state.started = true;
       state.error = null;
-      ramp(id, track.volume || TARGET_VOLUME, FADE_IN);
+      ramp(id, Math.min(track.volume == null ? TARGET_VOLUME : track.volume, TARGET_VOLUME), FADE_IN);
       // Gently retire every other track only after the new one is audible.
       Object.keys(players).forEach(function (other) {
         if (other !== id && players[other] && !players[other].paused) rampToSilence(other, CROSSFADE);
@@ -291,6 +294,16 @@
     if (!validTheme(id)) id = validTheme("moon") ? "moon" : Object.keys(TRACKS)[0];
     if (!id) return;
     if (desired === id) { ensurePlaying(); return; }
+    // Same recording used by two themes (e.g. Iwacu is both the entry theme and
+    // Burundi): keep the audio element running, only relabel the theme.
+    if (desired && trackFor(desired) && trackFor(id) && trackFor(desired).file === trackFor(id).file) {
+      state.theme = id;
+      state.blocked = false;
+      state.error = null;
+      dispatch();
+      ensurePlaying();
+      return;
+    }
     desired = id;
     state.theme = id;
     state.blocked = false;

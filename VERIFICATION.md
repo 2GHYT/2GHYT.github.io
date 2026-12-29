@@ -1,145 +1,133 @@
-# Verification — The Moonlit Route (round 2)
+# Verification — The Moonlit Route, Rounds 3 + 4
 
-**Build date:** 2026-12-26 · **Branch:** `main` · **Live:** <https://2ghyt.github.io/> · **Repo:** <https://github.com/2GHYT/2GHYT.github.io>
+**Verified:** 2026-12-29 (local run 14:34–14:40 UTC; live smoke after deployment — see `Deployment verification` at the end).
+**Build under test:** globe-first zoom entry (Round 4) + world-based portfolio pages with owner-directed YouTube media and the quiet score (Round 3).
+**Live site:** <https://2ghyt.github.io/> · **Repo:** <https://github.com/2GHYT/2GHYT.github.io>
 
-This round is a ground-up response to review feedback on the first build: a cloudy cinematic opening that actually shows the fisher taking the rod, pulling back, casting and pointing at countries; a real draggable 3D globe; real photography and video inside every world; real recorded music that never stops when a world opens; Burundi reframed around **Nyanza-Lac** as home; and all projects kept inside the worlds. The earlier flat map, generative scores, “enter quietly” choice, sound toggles and Gitega framing are gone.
+## Result at a glance
 
-## What was run
+| Suite | Registered | Passed | Skipped | Failed | Flaky |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Static contracts (`npm run test:static`) — 15 checks | 15 | **15** | 0 | 0 | — |
+| Playwright **desktop** (1440×900) | 22 | **21** | 1 (mobile-only layout test) | 0 | 0 |
+| Playwright **mobile** (390×844, touch emulation) | 22 | **22** | 0 | 0 | 0 |
+| **Total Playwright** (`npm run test:e2e`) | **44** | **43** | **1** | **0** | **0** |
 
-```bash
-# from the workspace root, server on http://127.0.0.1:4173 (node _pipeline/serve.mjs)
-cd _pipeline
-node tests/static-checks.mjs                         # 24 passed, 0 failed
-node node_modules/@playwright/test/cli.js test --reporter=list
-#   54 tests registered · 53 passed · 1 skipped · 5.7 min
-```
+Full run: 2026-12-29 14:34:48 UTC → 14:40:32 UTC (343 s), default reporters (list + HTML + JSON). `_pipeline/test-results/results.json` reports `expected: 43, skipped: 1, unexpected: 0, flaky: 0`. The single skip is the mobile-only entry-layout test excluded from the desktop project by design.
 
-- **54 tests registered** across the `desktop` (1440×900, DPR 1) and `mobile` (390×844, touch, DPR 1) projects.
-- **53 passed, 1 skipped** — the one skip is intentional: a mobile-only five-shore layout test in the desktop project.
-- **27/27 mobile passed**; **26/27 desktop passed** (1 skip).
-- **24/24 static contract checks passed.**
-- Zero browser console errors or page errors in any passing test (asserted per test).
-- **file:// coverage:** 8 tests (12 pages, full portal journey, direct world, CV print) × 2 viewports.
-- Servers/browsers: Node 26.13 on Windows 11; Microsoft Edge 159 (Chromium) headless; Playwright 1.66.1. HTTP tests use the committed zero-dependency `_pipeline/serve.mjs`; file tests use `file://`.
+**Environment.** Windows 11; Node `v24.22.3`; Playwright `1.66.1` with installed Microsoft Edge in headless mode (no bundled Chromium download); local static server `_pipeline/serve.mjs` on `http://127.0.0.1:4173` for HTTP tests and `file://` for offline tests. Mobile is emulated (390×844, DPR 1, touch); no physical phone, Safari or Firefox was part of this run. All checks were run headless.
 
-Final raw log for the 54-test run: `.local/test-final-r2.log` (ignored scratch). Performance evidence from the same run: `_pipeline/test-results/performance-desktop.json` and `performance-mobile.json` (ignored). Screenshots: `_pipeline/screenshots/` (23 JPEGs, ignored) and the 20 committed README previews in `assets/images/preview/`.
+## What the user asked for, and where it is proven
 
-## Suite results
-
-| Spec | Tests | Desktop | Mobile | Covers |
-| --- | ---: | --- | --- | --- |
-| `static-checks.mjs` | 24 | 24 pass | — | New hooks, forced-score contract, six tracks, real media counts, Gitega removal, texture/globe/portal wiring, local refs, bio/CV/sources |
-| `fieldnotes.spec.mjs` | 8 | 4 pass | 4 pass | About/CV, Nyanza-Lac home line, 5 projects, India code tabs, London sim Auto→5, starter chips |
-| `home.spec.mjs` | 18 | 8 pass + 1 skip | 9 pass | Full opening timeline, skip intro, portal switch/back, real globe interactions, filters/palette, shortcuts, mobile fit, forced score, reduced motion |
-| `worlds.spec.mjs` | 10 | 5 pass | 5 pass | All five worlds' real photos/videos, place switching, playable rituals, credits, navigation |
-| `offline.spec.mjs` | 8 | 4 pass | 4 pass | `file://` all 12 pages, file portal history, direct world media, CV print, zero external requests |
-| `quality.spec.mjs` | 10 | 5 pass | 5 pass | A11y audit 9 pages, single-Enter focus trap, ARIA tabs, portal modal/focus restore, performance + hidden-tab music |
-| **Total** | **54** | **26 pass + 1 skip** | **27 pass** | **53 pass, 1 skip** |
-
-Static detail: 12 required pages; 5 story countries / 121 land shapes / 171 passive countries / 51 labels; all local href/src/CSS targets resolve; 10 self-hosted font files; 22 homepage hooks + 5 shores + 5 globe pins; no optional-sound UI; 6 tracks with title/artist/licence/source/MP3; **5 hero + 10 place + 21 gallery = 36 photographic slots (37 WebP files incl. India's second hero)** and 5 MP4 loops; Nyanza-Lac primary + Gitega absent from site code; earth texture loads before map; 29 further-reading links; bio verbatim on 7 pages.
-
-(Counts reconcile: the world totals are Burundi 7, India 8, Dubai 7, London 8, Ethiopia 7 = **37 photographs**; India contributes two heroes and London five gallery frames.)
-
-## Feedback → delivered → evidence
-
-| Feedback | What shipped | Evidence |
+| Requirement | Implementation | Evidence |
 | --- | --- | --- |
-| Opening should start with huge clouds moving/parting to reveal the moon and a fisher on it; then animate taking the rod, pulling back, casting toward Earth; then point at visited countries | New cloud-curtain overture. Single **Enter the night** starts audio, parts two SVG cloud banks (feathered inner edges), reveals the moon/fisher/globe, adds `is-taking` → `is-casting` (line to Burundi), ripple, then a five-country pointing tour (Burundi → India → Dubai → London → Ethiopia) and ends on Burundi/Nyanza-Lac. Skip/Escape exits at any time. | `home.spec.mjs` records classes `is-taking`, `is-casting`, `is-touring` and the exact selection order; `opening-*.jpg` evidence; previews `overture.jpg`, `opening-rod.jpg`, `moon-home.jpg`. Measured timeline without screenshot overhead: overture hidden ≈1.2 s, cast line lands ≈3.7 s, tour steps at ≈4.3 / 5.7 / 6.9 / 8.3 / 9.5 s, finish ≈10.8 s. |
-| Music too bland; must never stop halfway; always on, built in, not an option; play on entering worlds | Six real recorded scores (30.5 MB) replace the generative bed. Single **Enter** gesture starts the moon track; selecting/entering crossfades to the world track inside a **portal iframe** while the parent owns the only audio element. No mute/sound toggle anywhere; non-interactive "Score on" indicator. Direct cold world links get a one-tap nudge (browser autoplay rule). | `home.spec.mjs` portal/pin/skip tests assert `playing` true before/after portal, after pager switch, after Back; `quality.spec.mjs` proves score keeps playing in a hidden tab; static check forbids quiet/with-sound toggles; six-track licence/source check; `music.js` embedded proxy + `world.js` `initEmbedBridge`. |
-| Flat map-in-a-circle doesn't look nice; need real 3D rotating globe, draggable, more animated | `js/map.js` rebuilt as an orthographic **WebGL sphere** with NASA Blue Marble 2002 texture embedded as data URL, Natural Earth borders/countries, glow, arcs, five pins; auto-rotates, drags, wheel/pinch, +/−, reset, arrow keys, shortest-path focus flights; Canvas 2D fallback; pauses on hover/offscreen/hidden/reduced-motion. | `home.spec.mjs` asserts `renderer === "webgl"`, auto-rotation changes longitude, pointer pauses spin, drag moves lon/lat, wheel/zoom/reset/keyboard work, 0 idle redraws after pause; builder report `.local/globe-dev/REPORT.md`: 211/211 checks, 300 frames/3 s (~99.9 fps), p95 10.2 ms, engine 0.51 ms avg; preview `moon-home.jpg`. |
-| Use real photos/backgrounds/videos of the places inside the worlds | 37 licensed Wikimedia Commons photographs: hero, two place panels and 4–5 gallery frames per world, with captions/credit links. Five muted real video loops: Burundi lake hero, Dubai skyline hero, India Hawa Mahal drone, London Thames waves, Ethiopia coffee roast. QA replaced four weak/duplicated/signboard images and added a real London rain frame. | `worlds.spec.mjs` asserts hero `complete/naturalWidth`, gallery images loaded after reveal, desktop hero/gallery video `!paused && readyState>=2`; `static-checks` verifies files and credits; photo/video credits docs; 23 screenshots. |
-| Keep the rod-cast entry, no country mascot intros (explicit rejection of Burundi drums/India elephant presenter idea) | No separate motion mascots or video-presenter intros added. The entry remains the rod-cast and was made more fluid: cloud reveal → rod take/release → cast → globe flight → tour → selected Nyanza-Lac world. | Opening timeline test + screenshots; no new mascot markup/assets. |
-| Burundi: from Nyanza-Lac, not Gitega; show Bujumbura too; mainly Nyanza-Lac and the lake | Burundi pin moved to Nyanza-Lac coords (4.34° S, 29.60° E); first place tab is `nyanza-lac` "The lake I call home", with a real Mvugo/Nyanza-Lac photo and first-person home copy; Bujumbura second as "The city on the water". Hero/lead rewritten. Gitega removed from all site UI/copy; about/CV adds a Home line. | `static-checks` (no Gitega in site; tabs exactly `nyanza-lac,bujumbura`; Nyanza-Lac · Bujumbura labels on all five worlds); `worlds.spec.mjs` Burundi test; `fieldnotes.spec.mjs` about assertion; hero screenshot. |
-| Keep projects inside the worlds | All field notebooks, work links, ritual play cards, sources and CV link remain; Ethiopia still honestly has no fabricated project. | `worlds.spec.mjs` work links and concept/demo notes; `fieldnotes.spec.mjs` all project chapters + London demo + India prototypes; `home.spec.mjs` project filters/palette. |
+| Burundi video: `youtube.com/watch?v=G_MzoSPMi08` | `assets/video/burundi-hero.mp4` — 13.32 s, 1280×720, silent, letterbox cropped; source window 81.64–94.96 s | Hero credit on [worlds/burundi.html](worlds/burundi.html) shows creator, title, `YouTube · G_MzoSPMi08`; static check asserts the ID and that the old Rumonge reference is gone; `worlds` test loads the hero video; [video credits](assets/video/CREDITS.md) |
+| Entry music: `youtube.com/watch?v=fJXvN0RL7qw` | `iwacu.mp3` — **Iwacu** by Poyo Niko; entry (`moon`) and Burundi themes share the file; −18.04 LUFS master; volume 0.28, engine cap 0.27 | `tracks.js` + static check; `home` score test: first touch starts Iwacu, Burundi keeps the same recording without restart; `worlds` checks Iwacu credit on Burundi |
+| India music: `youtube.com/watch?v=CnVKrQdCzNc` | `india-classical.mp3` — Divine Rhythms Ai3; 100 s; volume 0.26 | `tracks.js` + static check; `worlds` India test checks artist credit, theme, volume ≤0.28; [music credits](assets/audio/CREDITS.md) |
+| India video: `youtube.com/watch?v=35npVaFGHMY` | `assets/video/india-hero.mp4` — 14.24 s, 1600×900, silent; source window 166.96–181.20 s chosen without title cards/watermark; poster is a credited Wikimedia photo | Hero credit shows `YouTube · 35npVaFGHMY`; static + `worlds` tests; India domain test; [video credits](assets/video/CREDITS.md) |
+| Ethiopia music: `youtube.com/watch?v=CaBHVdhZ9ng` | `ethiopia-beset.mp3` — Derash Commission Agent; 90 s; volume 0.28 | `tracks.js` + static check; `worlds` Ethiopia test verifies artist credit, theme and volume; credits doc |
+| UAE / UK music “look for good music” | `uae-oud.mp3` — Vagrant Verse Licensing, published as Emirati oud; `uk-countryside.mp3` — NOAVRATONE, *British Countryside*; 120 s / 90 s; volumes 0.28 / 0.26 | `tracks.js`, static check, `worlds` UAE/UK tests; caveats about provenance and the unverified “No Copyright” claim in all three credits/docs |
+| Background music must be quiet | −18 LUFS masters; per-theme 0.26–0.28; hard 0.27 cap in `js/music.js`; no foreground player or mute control | `static-checks` asserts cap ≤0.27, five files/two themes sharing `iwacu`, no mute UI; Playwright measures live state volume ≤0.28 in entry, Burundi, India, UAE, Ethiopia, UK and hidden-tab test; entry hint says “sound starts on first touch” |
+| Order: **Burundi → India → UAE → Ethiopia → UK** (UK last, where Jose lives now) | `ATLAS.regionOrder`, dock, pins, home cards, menu, rail, pager, footer | Static check “country order … everywhere”; `home` test asserts dock names `["Burundi","India","UAE","Ethiopia","UK"]`; world pages default to UK’s “based in London now” copy and Unit 4004; screenshots |
+| Burundi world = About me + CV; others = projects | [Burundi](worlds/burundi.html): About, principles, CV sheet (print), Nyanza-Lac, selected builds; [India](worlds/india.html): ultrasonic traffic light + pinout + flow + code + 4 prototypes; [UAE](worlds/dubai.html): self-balancing cup-carrier concept with TBDs; [Ethiopia](worlds/ethiopia.html): Python CLI + Godot 2D study; [UK](worlds/london.html): Unit 4004 with BOM, plates and live capsule sim | `worlds` suite (one test per world, all passing); `static-checks` “projects live inside … old project chapters are folded in”; `offline` CV print from `file://`; previews |
+| Remove standalone About and project pages | `about-burundi.html` and all `projects/*.html` deleted; old CSS/JS/data removed; content folded into the five worlds | `static-checks` “required portfolio pages exist and the old standalone About/project pages are gone”; git status shows the deletions; all local links resolve check |
+| No new separate country mascot intros | Entry opens directly on the globe → shore → zoom → world; worlds start with their hero and portfolio content | `home` + `quality` entry-structure tests; static check “no moon/fisher/rod/overture/cast hooks”; no mascot markup in new pages |
+| Round 4 reference `youtube.com/watch?v=PeY9pWJ2Mbk` for entering the portfolio | “Earth Zoom In Realistic Clouds With Alpha Matte” treated as **inspiration only**; no frames/matte/audio used; original cloud/land/star transition built for the site | Documented in [README](README.md) and [ASSETS](ASSETS.md); no asset or download from that video in the repository; transition verified by `home` phases + screenshots entry-globe / entry-clouds / entry-land |
+| Remove moon / fisher / rod / line / cast / overture entirely | Markup, hooks and reachable code paths removed; `index.html` now has `[data-odyssey]` entry, `[data-entry-zoom]` overlay, portal, ledger — no `[data-overture]`, `[data-cast]`, `[data-line]`, `.odyssey__moon`, no “Enter the night” | `home` test 1 asserts absence of every old hook and old copy; `static-checks` entry check; static no “Gitega”; old dead functions remain in `odyssey.js`/`home.css` but are unreachable (documented limitation) |
+| Main globe in the centre; Google-Earth-like | Real WebGL globe, stage 558×558, radius 189.72, centred; auto-rotation; drag inertia; cursor-anchored wheel/pinch zoom 0.70–5.0× desktop / 0.70–4.2× compact; +/−; Shift/right-drag pan; double-click ×2.1 dive; arrows, +/−, Home/0; reset; Canvas 2D fallback | `home` test 1 (desktop & mobile) exercises auto-rotate, hover pause, drag, wheel zoom beyond 1.25×, + button, reset, double-click, Shift+drag pan, arrow keys, Home; `quality` asserts zoomRange and renderer; builder’s independent engine suite 278/278 Edge checks (local `.local/globe-dev/REPORT.md`, not committed) |
+| Cool zoom-in into communities/counties | 1,500 ms `flyToRegion` flight to the chosen country at zoom 2.95 desktop / 2.8 mobile, then clouds (500 ms) → land reveal (1,220 ms) → portal (2,280 ms); Cancel/Escape restores the globe; reduced motion skips the overlay | `home` test 2 records phases `dive → clouds → land`, maxZoom >2.4, portal + URL + music theme; `quality` focus test; reduced-motion test; preview frames. Scope note: descends to country/world level, not street-level or county polygons — see honest limits |
+| “Maybe use the Google map…” | Deliberately **not** Google Maps/Earth: no Google code, tiles, API key or network; our local WebGL globe with embedded NASA Blue Marble + procedural clouds + Natural Earth geometry; fully offline | `static-checks` “no runtime third-party resources … no remote map fetch” and local-URLs resolve; `offline` file:// journey with zero external requests; docs explain the choice |
+| Photo/video/audio credits and rights | 29 Wikimedia photos, 6 videos (2 owner-directed YouTube), 5 recordings (all owner-directed YouTube); three CREDITS files + in-page credit blocks | `static-checks` photo counts/credits, video IDs/credits, audio sources/caveat; `worlds` checks in-page credits/artists; [photo](assets/images/worlds/CREDITS.md) · [video](assets/video/CREDITS.md) · [audio](assets/audio/CREDITS.md) |
 
-## Performance evidence (final run)
+## Static contract checks — 15/15
 
-`quality.spec.mjs` opens the home page cold at `?intro=0`, waits for the map, samples 90 animation frames while the globe auto-rotates, pauses spin, checks redraws, starts the score (one click), then simulates a hidden tab. Final JSON:
+Command: `node _pipeline/tests/static-checks.mjs` (also `npm run test:static`). Result: **15 passed, 0 failed** (re-run after documentation was finalized; see `Deployment verification`).
 
-| Metric | Desktop | Mobile (emulated 390×844) |
+The 15 checks cover: exactly six pages and removal of the old About/project pages; classic deferred scripts only and no runtime third-party resources/fetch; globe engine (orbit/zoom extension, 4096×2048 embedded texture + cloud map, 5 story outlines, baked land data); all local href/src/CSS URLs resolve; globe-first entry without old hooks plus zoom overlay; world order everywhere; Burundi = About + CV, Nyanza-Lac home, no Gitega; projects folded into the four other worlds; 29 photographs used and credited; 6 video loops with the two YouTube heroes credited; 5 recordings/6 themes with quiet cap, sources and rights caveat; always-on score UX without mute; embedded music proxy + deep-link scrolling + CAPTURE print wiring; bio verbatim on six pages, CV placeholders and docs anchors.
+
+## Playwright journeys — 43 passed, 1 skipped
+
+Run headless from `_pipeline`: `npm run test:e2e` (default reporters; ~5.7 minutes; `workers: 1`). Per-spec detail is in [_pipeline/tests/README.md](_pipeline/tests/README.md).
+
+- **`home.spec.mjs` — 8 tests:** globe entry controls and gestures; shore → fly-in phases → portal → Back; Start/keyboard/pin/Escape cancel + focus; project ledger filters and all navigation paths (project card, palette result, CV result, world card) through the zoom to deep sections; typing safety in palette; mobile 390 px layout; reduced motion; quiet score (Iwacu, Burundi alias, no mute control, hidden tab continues).
+- **`worlds.spec.mjs` — 5 tests:** Burundi CV/print/no Gitega/gallery/video/Iwacu; India pinout, code tabs + copy, prototypes, hero + Hawa video; UAE architecture, TBD honesty, slot placeholder, skyline video, Oud; Ethiopia Python + Godot code, coffee video, Beset; UK “based here now”, capsule sim (good/reset/auto→5), BOM, plates, gallery, Thames video, British countryside.
+- **`offline.spec.mjs` — 5 tests:** all six pages from `file://` with zero external requests and zero console errors; full `file://` entry → India → zoom → portal → code/copy → pager UAE → Back → Back → globe (URL, map reset, score, zero network); `file://` project-card deep link to `#work`; direct `file://` India world; `file://` Burundi CV print.
+- **`quality.spec.mjs` — 4 tests:** accessibility audit on six pages; keyboard/focus including Cancel focus, portal modality, h1 focus and focus return; entry structure/labels; performance budget including zero idle redraws and hidden-tab music.
+
+### Performance — measured in the final passing run
+
+`_pipeline/tests/quality.spec.mjs` writes `_pipeline/test-results/performance-desktop.json` and `performance-mobile.json` on success (ignored artifacts). Values from the final 14:34–14:40 UTC run:
+
+| Metric (entry page) | Desktop 1440×900 | Mobile 390×844 |
 | --- | ---: | ---: |
-| Renderer | `webgl` | `webgl` |
-| DOM nodes | 923 | 923 |
-| Resource requests / decoded bytes at first snapshot | 26 / 1,058,957 B (≈1.06 MB) | 25 / 1,052,008 B (≈1.05 MB) |
-| Navigation duration | 492 ms | 480 ms |
-| rAF sample | 100 fps; p95 gap 10.1 ms; worst 10.2 ms | 100 fps; p95 gap 10.1 ms; worst 10.3 ms |
-| Auto-rotation render rate | 104.5 renders/s | 103.4 renders/s |
-| Map engine avg / max render time | 0.62 ms / 4.1 ms | 0.19 ms / 6.5 ms |
-| Idle map redraws after `setAutoRotate(false)` | **0** | **0** |
-| Load long tasks (PerformanceObserver) | 58 + 92 ms | 61 + 70 ms |
-| Music while `document.hidden` (500 ms) | playing, currentTime advances | playing, currentTime advances |
+| Renderer | WebGL | WebGL |
+| Zoom range | 0.70–5.0 | 0.70–4.2 |
+| DOM nodes | 661 | 661 |
+| Resource entries | 28 | 27 |
+| Decoded bytes | 3,606,174 (≈3.6 MB) | 3,599,136 (≈3.6 MB) |
+| Navigation duration | 599 ms | 561 ms |
+| Auto-rotation frame rate | 100 fps | 100 fps |
+| Frame gap p95 / worst | 10.2 / 10.3 ms | 10.2 / 10.3 ms |
+| Auto-rotation engine renders/s | 104.5 | 102.3 |
+| Engine CPU avg / max per frame | 0.772 / 6 ms | 0.16 / 5.7 ms |
+| Initial map renders | 241 | 242 |
+| Idle redraws after pausing spin | **0** | **0** |
+| Load long tasks | 184, 76, 85, 91 ms (none >2 s) | 73, 82, 74 ms |
 
-**Caveat, stated plainly:** this Windows headless Edge runs WebGL on software GL. On several earlier cold browser starts the same page produced a single 0.8–1.4 s long task during initial WebGL shader/texture setup (e.g. 995 ms, 866 ms, 1455 ms in separate runs), while the next load was fast. Steady-state pacing after startup was consistently ~100 fps with 0.2–0.6 ms engine work. The suite records the measured load long tasks and fails only a catastrophic >2 s task; the smoothness budget is asserted on 90 live spinning frames. Do not read the final run's 58–92 ms as a guarantee on every cold start. No real low-end phone or hardware GPU was profiled.
+**Reading these numbers honestly.** ≈3.6 MB decoded is made up of **1,921,473 B (≈1.88 MB) opening track** (preloaded so the first touch starts instantly), **842,091 B embedded globe script** (4K Blue Marble + cloud map as data URLs; 629 KB of WebP in base64), fonts ≈0.43 MB, and code/CSS/plates. The performance assertion was raised from 3 MB to **4 MB** this round because the intentional audio preload and the richer embedded globe texture exceed the old budget; it still catches accidental extra media preloads or a runtime texture fetch. WebGL in this headless environment runs on software GL; the globe builder’s independent run (local report, 278/278 checks) measured 100 fps at 1× and 4× and ~0.67–0.73 ms engine CPU, consistent with the numbers above. Cold compile times can vary. The measured rAF cadence at ~100 Hz is environment-specific; tests assert relative behaviour (fps >30, p95 <40 ms, worst <180 ms, renders >20/s).
 
-## Accessibility & interaction checks
+## Offline & privacy
 
-- A11y audit across 9 pages (home `?intro=0`, 5 worlds, about, London + India chapters): exactly one h1, unique ids, every button/link named, every image has alt, every field labelled, every non-hidden video has an aria-label, `lang`, non-empty title — **0 issues**.
-- Overture is a focus-trapped modal with **one** focusable choice; Tab/Shift+Tab stay on it; Enter starts the score; Skip moves focus to the Cast button and un-inerts the page; skip link is the first Tab stop on the normal page.
-- Portal is `role="dialog" aria-modal="true"`; header, main and footer are inert; focus moves into the embedded world's h1; Back closes the portal and returns focus to `Cast to …` (and re-enables the control lock).
-- Place tabs implement WAI-ARIA arrow/Home/End behaviour and switch the visible hero photo.
-- Reduced motion: clouds/overture transition ends immediately, no auto-spin, no pointing tour, no hero/gallery video; Enter still starts music and Cast still opens the world.
-- Every form of moving content (globe, stars, video, opening, tour) has a reduced-motion path; music is intentionally exempt because the product contract is “always on”.
+- Every page, the globe texture, clouds, map data, fonts, photos, videos and audio are local. No Google Fonts, CDN, analytics, map tile server or API key.
+- The final `file://` test proves the complete entry → zoom → portal → pager → Back journey, code copy, lazy gallery loading and CV print work with **zero external requests**.
+- External links (YouTube sources, Wikimedia credits, GitHub) are ordinary links; they are not fetched at runtime.
 
-## Media QA & licence audit
+## Bugs, gaps and false assumptions found during this round (and what was done)
 
-- **Photography:** 37/37 used images are from Wikimedia Commons with CC0 / CC BY / CC BY-SA / public-domain licences; every file is listed in [assets/images/worlds/CREDITS.md](assets/images/worlds/CREDITS.md) with original title, creator, licence link and file page, and repeated in page captions. QA replacements: India Delhi hero (Vinitsharma98), London Observatory (Jakub Hałun), London rain frame (Sebastiandoe5), Burundi gallery (Ntahonsigaye *À Mvugo*), Ethiopia hero (Thomas Fuhrmann). No visible watermarks/logos/timestamps in shipped heroes or galleries. No generative imagery.
-- **Video:** five clips, all CC0 / CC BY-SA 4.0 with creator/licence/source and edit notes in [assets/video/CREDITS.md](assets/video/CREDITS.md), plus gallery captions and hero credit. Rejected: ZDF/Terra X Lalibela (watermark/graphics), Greenwich time-ball (focus, unused), ICC crowd (low-res). Burundi clip is Rumonge on the same lake, not Nyanza-Lac — disclosed.
-- **Music:** six real recordings with full title/performers/licence/source in [assets/audio/CREDITS.md](assets/audio/CREDITS.md) and `assets/data/tracks.js`. Caveats: Burundi = cithara (not ingoma); Dubai = Levantine/Egyptian Hijaz medley (not Emirati-specific); London = Holst / US Air National Guard public-domain recording; tracks were selected by metadata, licence and spectrogram/loudness checks and **not auditioned by ear**. Loop edits under CC BY-SA remain under the same licence.
-- **Globe:** NASA Blue Marble 2002 public domain (source and caveat in `js/earth-textures.js`, ASSETS and SOURCES); Natural Earth public domain.
-- Local markdown link audit: all internal links in README, ASSETS and the three CREDITS files resolve; 29 external further-reading URLs are https-validated and are not loaded at runtime.
+1. **Globe measured 379 px instead of 558 px.** The entry arrival keyframes used `scale(0.68)`; the engine initialised while the stage was scaled, so the WebGL radius/canvas were wrong. Removed scale from the arrival animation (opacity/blur/translate only) → stage 558×558, radius 189.72, and the preview screenshots confirm the intended size.
+2. **Fly-in zoom was too deep for the new engine.** Initial target of 4.2× pushed the country off-centre during the cloud phase. Retuned to absolute zoom 2.95 (desktop) / 2.8 (mobile) for 1,500 ms; lengthened phases to clouds 500 ms / land 1,220 ms / portal 2,280 ms and set cloud-phase shade 0.55 so the copy stays legible.
+3. **Mobile dock overflowed its first viewport.** The initial mobile grid became a one-row horizontal scroller; the full-suite run then caught the dock’s bottom at 852.3 px on an 844 px viewport. Reduced the globe bottom margin and entry bottom padding; measured dock bottom is now **832.3 px** at 390×844 and the mobile layout test passes.
+4. **Programmatic heading focus drew a text-box outline** inside portals/deep links. Added `[tabindex="-1"]:focus { outline: none !important; }` in `story.css` (normal keyboard focus rings are untouched); `quality` checks h1 focus on portal open.
+5. **Keyboard users could lose the zoom Cancel target.** Focus now moves to the labelled Cancel button when the zoom overlay opens; Escape cancels and focus returns to the trigger (verified in `quality`).
+6. **Redundant music nudge on the entry.** Hidden on `body.home-page`; the entry hint itself says “sound starts on first touch”. Direct world visits still show the nudge when autoplay is blocked.
+7. **Visible hero credits omitted YouTube video IDs.** Added `YouTube · G_MzoSPMi08` and `YouTube · 35npVaFGHMY` to the hero credits; the world tests now assert them.
+8. **Simulator auto-run status raced the count** (“Auto-run 5 / 5” vs “Auto-run complete — 5 simulated capsules”). Replaced the immediate assertion with a poll matching either finished label; desktop and mobile London tests pass.
+9. **Test harness assumptions, not app faults:** (a) Playwright is permitted to autoplay, so “music must be blocked initially” assertions were wrong — tests now require either already-playing or visible nudge + gesture start; (b) lazy gallery images in the portal need scrolling into view before checking `naturalWidth`; (c) Back triggers an eased `resetView()`, so the test polls for zoom <1.06 instead of reading mid-animation; (d) the home geometry test used hard-coded desktop centre coordinates and the world video-playing check applied desktop behaviour on mobile where video is intentionally paused — both made viewport/project-aware; (e) the UK status assertion above.
 
-## Bugs found & fixed during the round
+No test was deleted or weakened to make the suite pass; the single skip is the intentional mobile-only layout test. No retries (`retries: 0`) and zero flaky results.
 
-1. **Cloud seam:** two oversized cloud banks met at a hard vertical clip line on the first screenshots. Added feathered CSS masks to their inner edges; re-screenshotted desktop + mobile — seamless.
-2. **Music stopped on world entry:** full page navigation lost the player and autoplay was blocked. Replaced with the iframe world portal; parent keeps the one audio engine, embedded pages proxy music, crossfades continue, Back/URL restored.
-3. **Iframe history fought Back:** changing `iframe.src` created child session-history entries; Back moved the iframe without the parent. Switched child navigation to `contentWindow.location.replace`; Back now steps correctly (India → Dubai → India → home) on HTTP and file hash.
-4. **Cast stayed disabled after returning:** `lockControls()` disabled Cast for the old full navigation and nothing unlocked it on portal close; focus could not return. Added `unlockControls()` in portal close; focus now returns to Cast and is asserted.
-5. **Videos silent and paused:** an earlier string-replace halved `$$` into `$` in `world.js` so `initMedia` returned early. Fixed selector; hero and gallery loops now play in view on desktop and pause when hidden/mobile/reduced.
-6. **Missing space in world h1 text:** `<br><em>` produced textContent like “Where the desertkeeps time.” Added whitespace after heading breaks across pages.
-7. **Favicon 404 after pushState:** browser re-resolved relative favicon against `/worlds/…`; link now set to an absolute resolved URL at init.
-8. **Photo QA:** replaced timestamped/soft India hero, signboard London gallery frame, Burundi duplicate, soft Ethiopia hero; added London rain frame and a fifth gallery slot; updated real captions/credits everywhere.
-9. **Nyanza-Lac content:** corrected pin/coords, hero lead, place tabs and menus; removed last Gitega references from index aria-label and docs; added home line to about/CV.
-10. **Long-task budget honesty:** initial perf assertion failed on cold software-WebGL compile spikes; suite now records load long tasks transparently and asserts steady-state frame pacing + zero idle redraws instead of claiming an unguaranteed cold-start budget.
-11. **Mobile nudge overlap** (earlier in round): nudge moved to bottom on small screens so it no longer covers the hero eyebrow.
-12. **Globe shader:** builder fixed `atan2`→`atan` and verified WebGL render; 211 checks passed (builder evidence).
+## Media & visual QA
 
-## Screenshots & review set
+- **Frames:** the Burundi and India hero windows were selected by inspecting contact sheets and full-resolution frames; the India window avoids title cards/watermarks; the Burundi window was letterbox-cropped to 16:9. The 29 photos were previously reviewed at full resolution; no generative edits.
+- **Audio:** all five excerpts were measured (duration, codec, loudness ≈ −18 LUFS, fade treatment) and listened to **not by ear** in this environment. Track provenance, edit ranges and loop recipes are in [assets/audio/CREDITS.md](assets/audio/CREDITS.md).
+- **README previews:** 15 committed previews regenerated from the current build by `node _pipeline/capture-screenshots.mjs` (22 evidence shots total in ignored `_pipeline/screenshots/` + manifest). The cloud and land previews are captured through CDP at fixed 1.0 s / 1.7 s marks so the timing-sensitive frames are real and sharp; stale Round 2 previews were removed automatically by the script. Preview visuals reviewed: entry, cloud rush, land reveal, mobile entry, CV, India code viewer and world heroes.
+- **Scopes of claims:** the “land” stage of the zoom is the world’s credited hero photograph under an original cloud/land overlay, not live satellite descent; the globe engine does not render streets or counties.
 
-- `_pipeline/screenshots/` (23 JPEGs, ignored): cloud overture, rod-take, tour-India, home globe, project index, about, all five heroes, both India heroes, block print, India/London/Ethiopia galleries with video frames, Burundi gallery, London weather, buna, mobile clouds/home/Burundi/Ethiopia.
-- Committed previews used in README (20): `assets/images/preview/{overture, opening-rod, moon-home, world-burundi, world-india-delhi, world-india-jaipur, world-dubai, world-london, world-ethiopia, gallery-london, gallery-india, gallery-ethiopia, play-block-print, play-buna, play-weather, project-index, mobile-overture, mobile-home, mobile-burundi, mobile-ethiopia}.jpg`.
-- Manually inspected: cloud seam before/after, rod-take/cast/tour/end frames, new India/Ethiopia heroes, London 5-frame gallery, legal-size gallery/video cards, mobile cloud curtain and mobile globe/console. No text clipping or horizontal overflow was found in those frames; automated overflow checks cover every page at both viewports.
+## Honest limits and residual risks
 
-## Honest limits (not hidden by the pass count)
+- **YouTube media are not open-licence assets.** Burundi/India hero films and all five recordings are used from YouTube at the owner’s direction; rights remain with the creators/uploaders. The UK track title’s “No Copyright” claim was not verified. Confirm reuse/distribution permission before redistributing. See the three CREDITS files and README.
+- **Audio/music character:** tracks were chosen from metadata and measured, not auditioned by ear. India is a modern fusion piece; UAE oud provenance rests on the uploader’s description; Burundi’s video is a Burundi lakeshore, **not verified as Nyanza-Lac itself**.
+- **No Google Maps/Earth data or API.** “Google-Earth-like” describes local gestures, not Google imagery. No street-level or live satellite detail; no county boundaries.
+- **Dead legacy code remains in `js/odyssey.js` and `css/home.css`.** It is unreachable after the markup removal; static checks confirm no old hooks or visible opening text. A future cleanup should prune it.
+- **Browser coverage:** automated tests ran only on Edge/Chromium (headless, Windows 11). Firefox and Safari were not exercised by the suite; mobile is emulation, not a physical device. WebGL fallback exists (Canvas 2D) but the visual transition was not exhaustively screenshot-tested in fallback mode in this suite.
+- **Cold autoplay:** normal browsers require the first gesture to start audio; the entry hint and world nudge cover it. Playwright’s autoplay permission means tests accept both pre-playing and gesture-started states.
+- **CV is a draft:** school/date/grade placeholders remain visible and labeled; there is no hosted CV PDF, email address or 3D model. Printing uses the browser print dialog (A4 CV-only print styles verified via print-media tests; an earlier PDF render was produced from the same print CSS).
+- **Projects are concepts/studies:** no measured performance is claimed; UAE has explicit TBDs and an empty marked 3D slot; Ethiopia’s repository/playable links are marked in progress/planned; London simulator is labeled not lab data. Ethiopia has no fabricated project.
+- **External links** may block automated clients; they are not part of the runtime or the tests.
 
-- **Cold direct links need one tap** for sound (browser autoplay rule); the Enter gesture → portal path never needs a second tap. Supplementary field notebooks are silent.
-- **Music is a curated interpretation**, not a claim of representative national music; see the specific Burundi/Dubai/London caveats above. Not auditioned by ear.
-- **Burundi video is Rumonge**, same lake ~30 km north, not Nyanza-Lac itself; no open-licensed Nyanza-Lac clip was found.
-- India and Ethiopia video loops are vertical phone/drone footage displayed as intentional portrait motion cards; no Delhi hero video was available under a clean licence.
-- **No measured performance claim** for the builds; London schematic is labelled “not lab data”, Dubai concept has TBDs, CV has school/date placeholders, Ethiopia has no pinned project.
-- Mobile is Chromium emulation (390×844 touch) — no physical iOS/Android/Safari/Firefox run. The globe has a Canvas 2D fallback but is only asserted under WebGL here; fallback was separately verified by the globe builder.
-- Headless software-WebGL cold-start long-task variance described above; no real low-end phone profiling.
-- External links not crawled; some publishers block bots. Old hidden SVG hero scenes remain in world HTML as non-displayed fallback, adding some page weight (India largest at 79.7 KB); they are not visible and not loaded as images.
-- Previews/screenshots were manually reviewed at the listed viewports, not every breakpoint between them; 320 px and very large displays were not re-audited this round.
+## Evidence artifacts
 
-## Deployment
+| Artifact | Location | Committed? |
+| --- | --- | --- |
+| Full Playwright run results | `_pipeline/test-results/results.json` (ignored), HTML report `_pipeline/playwright-report/` (ignored) | no |
+| Per-project entry performance | `_pipeline/test-results/performance-desktop.json`, `performance-mobile.json` | no |
+| Full evidence screenshots + manifest | `_pipeline/screenshots/` (22 JPEGs) | no |
+| README previews | [assets/images/preview/](assets/images/preview) (15 JPEGs) | **yes** |
+| Static checks | `_pipeline/tests/static-checks.mjs` | **yes** |
+| Playwright specs & config | `_pipeline/tests/`, `_pipeline/playwright.config.mjs` | **yes** |
+| Globe engine independent suite | `.local/globe-dev/REPORT.md`, `verify-results.json` (278/278), `perf.json`, screenshots | no |
+| Media research/edits | `.local/round3-media/`, `.local/globe-dev/raw/`, `.local/round3-build/` | no |
 
-## Deployment & live smoke (2026-12-26)
+## Deployment verification
 
-- **Commit:** `6b3563e` — *Round 2: cloud-to-cast opening, real 3D globe, real media and always-on scores* (parent `bf193ea`), pushed to `origin/main` (<https://github.com/2GHYT/2GHYT.github.io>). GitHub API confirmed `main` at `6b3563e`; a cache-busted poll of <https://2ghyt.github.io/> showed the new page after **≈36 s** (7 polls × 5 s).
-- **Environment:** Playwright 1.66.1 + Edge 159 headless against the real `https://2ghyt.github.io/` over HTTPS (no local server, no route interception).
-- **Live desktop journey (1440×900, fresh context):**
-  1. Default `/` opens on the cloud curtain: one `[data-enter]` labelled *Enter the night*, 2 cloud banks; click → `MoonlitMusic` `playing: true`, theme `moon`, duration 300.7 s; Skip appears; click Skip.
-  2. Home: globe renderer `webgl`, `data-map-ready="true"`, 5 pins, selected Burundi, music now theme `burundi` and still playing, no overflow.
-  3. Shore India → Cast: **portal opens**, parent URL becomes `https://2ghyt.github.io/worlds/india.html`, title updates, `portalOpen:true`, music `playing:true` / theme `india` and `currentTime` 3.43 s — the same track started before opening the portal, not a restart. Frame h1 "Every street is a doorway.", hero image `complete`, Jaipur tab switches hero to `india-jaipur-hero.webp`.
-  4. India gallery: 4/4 images loaded; Hawa Mahal video `!paused`, `readyState 4`, 720×1280, served from `/assets/video/india-hawa.mp4`.
-  5. Pager → Dubai: URL `/worlds/dubai.html`, h1 "Where the desert keeps time.", music `playing:true` theme `dubai`; Dubai hero video `!paused`, `readyState 4`.
-  6. History back ×2 → URL `https://2ghyt.github.io/`, portal hidden, selected India, music still `playing:true` theme `india`, Cast re-enabled.
-  7. 0 page errors, 0 console errors, 0 HTTP ≥400. Only `net::ERR_ABORTED` entries for the previous video/iframe document when switching worlds (expected from navigation).
-- **Live mobile journey (390×844 touch, fresh context):** `/?intro=0` → WebGL globe, 5 shores, 5 visible pins, no horizontal overflow. Nudge tap → music playing. Tap already-selected **Burundi** shore (same-shore tap = Cast) → portal to `/worlds/burundi.html`, h1 "Where every hill has a name.", theme `burundi` playing, default place `nyanza-lac`, hero photo loaded, gallery 4/4 loaded, overflow 0. History back → `/?intro=0`, portal closed, music still playing, Cast enabled. 0 errors / 0 bad responses. No video request is made at this width, by design.
-- **Live crawl:** all **12/12** pages returned HTTP 200 with exactly one `h1` and zero console errors or bad responses (`index.html?intro=0`, five worlds, about/CV, five project chapters).
-- Local live-smoke artifacts (ignored): `.local/live-01-overture.png`, `live-02-globe.png`, `live-03-world-dubai.png`, `live-04-mobile-home.png`, `live-05-mobile-burundi.png`.
-
-### Live limits at this timestamp
-
-- The live smoke was a single desktop + single mobile Chromium context on this Windows machine; it is not a load test or cross-browser matrix. The last full suite ran locally before push against the same commit; the live smoke re-checked deployment-specific concerns (paths, range media, real fonts, actual Pages routing) and all passed.
-- GitHub Pages can lag a few seconds after a later docs-only commit; this deployment section is itself docs-only after the verified app commit.
+<!--DEPLOY-->
